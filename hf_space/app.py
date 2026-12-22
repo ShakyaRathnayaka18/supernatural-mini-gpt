@@ -113,12 +113,13 @@ def respond(message: str, history: list, character: str, temperature: float, use
     lore_hits = retriever.search(user_text, top_k=2) if use_lore else []
     system_prompt = cfg["system"]
     if lore_hits:
+        char_limit = 550 if len(lore_hits) == 1 else 320
         lore_block = "\n".join(
-            f"- {h['title']} ({h['category']}): {h['text'][:320]}" for h in lore_hits
+            f"- {h['title']} ({h['category']}): {h['text'][:char_limit]}" for h in lore_hits
         )
         system_prompt += (
-            "\n\nUse these Supernatural lore facts accurately while staying 100% in character:\n"
-            + lore_block
+            "\n\nBase your factual lore answer ONLY on these Supernatural facts (do not invent details), "
+            "delivered 100% in character:\n" + lore_block
         )
 
     u_ex, a_ex = cfg["example"]
@@ -146,7 +147,7 @@ def respond(message: str, history: list, character: str, temperature: float, use
         temperature=temperature,
         top_p=0.9,
         repeat_penalty=1.15,
-        max_tokens=100,
+        max_tokens=85,
         stream=True,
     )
     partial = ""

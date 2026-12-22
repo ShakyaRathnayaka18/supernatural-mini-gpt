@@ -78,10 +78,11 @@ class LoreRetriever:
                 denom = freq + k1 * (1.0 - b + b * dl / self.avgdl)
                 score += idf * (freq * (k1 + 1.0)) / denom
 
-            # Exact multi-character title phrase match boost (e.g. "the colt", "wendigo", "azazel")
+            # Exact multi-character title phrase match boost (e.g. "the colt", "first blade", "azazel")
             title_l = self.title_lowers[idx]
+            is_first_chunk = idx == 0 or self.title_lowers[idx - 1] != title_l
             if len(title_l) >= 4 and re.search(rf"\b{re.escape(title_l)}\b", q_lower):
-                score += 12.0
+                score += 14.0 if is_first_chunk else 10.0
 
             if score >= min_score:
                 scored.append((score, idx))
@@ -94,6 +95,9 @@ class LoreRetriever:
             ch = self.chunks[idx]
             if ch["title"] in seen_titles:
                 continue
+            # If #1 is a strong exact title match, drop noisy secondary articles
+            if results and results[0]["score"] >= 14.0 and score < results[0]["score"] * 0.75:
+                break
             seen_titles.add(ch["title"])
             results.append({**ch, "score": round(score, 2)})
             if len(results) >= top_k:
