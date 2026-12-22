@@ -232,7 +232,7 @@ def build_chatml_examples(
     all_rows: list[dict],
     characters: list[str],
     context_turns: int = 3,
-    min_reply_chars: int = 12,
+    min_reply_chars: int = 50,
     max_per_character: int | None = None,
     seed: int = 42,
 ) -> tuple[list[dict], list[dict]]:

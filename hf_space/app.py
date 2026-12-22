@@ -11,8 +11,8 @@ import gradio as gr
 from huggingface_hub import hf_hub_download
 from llama_cpp import Llama
 
-HF_MODEL_REPO = os.getenv("HF_MODEL_REPO", "Shakya18/supernatural-qwen25-1.5b-gguf")
-HF_MODEL_FILE = os.getenv("HF_MODEL_FILE", "Qwen2.5-1.5B-Instruct.Q4_K_M.gguf")
+HF_MODEL_REPO = os.getenv("HF_MODEL_REPO", "Shakya18/supernatural-qwen25-3b-gguf")
+HF_MODEL_FILE = os.getenv("HF_MODEL_FILE", "Qwen2.5-3B-Instruct.Q4_K_M.gguf")
 N_THREADS = int(os.getenv("LLM_THREADS", "2"))
 
 CHARACTERS: dict[str, dict] = {
@@ -139,8 +139,8 @@ def respond(message: str, history: list, character: str, temperature: float):
 
 with gr.Blocks(title="Supernatural Mini-GPT") as demo:
     gr.Markdown(
-        "# Supernatural Mini-GPT\n"
-        "Chat with **Dean, Sam, Castiel, Crowley, or Bobby** — a `Qwen2.5-1.5B` model "
+        "# Supernatural Mini-GPT (v2 — 3B)\n"
+        "Chat with **Dean, Sam, Castiel, Crowley, or Bobby** — a `Qwen2.5-3B-Instruct` model "
         "fine-tuned with 4-bit QLoRA on 327 *Supernatural* episode transcripts!"
     )
     with gr.Row():

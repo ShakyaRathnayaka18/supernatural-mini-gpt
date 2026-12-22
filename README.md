@@ -4,10 +4,11 @@
   <img src="https://i.etsystatic.com/8402610/r/il/849c94/1964111719/il_570xN.1964111719_ep0i.jpg" alt="Supernatural Mini-GPT" width="420" />
 </p>
 
-A fun, multi-character **`Qwen2.5-1.5B-Instruct`** model fine-tuned with **4-bit QLoRA** on **327 real *Supernatural* episode transcripts** (55,595 spoken dialogue lines across all 15 seasons), quantized to a **~986 MB `Q4_K_M` GGUF**, and served via **Gradio + `llama-cpp-python`** in Docker.
+A fun, multi-character **`Qwen2.5-3B-Instruct`** model fine-tuned with **4-bit QLoRA** on **327 real *Supernatural* episode transcripts** (55,595 spoken dialogue lines across all 15 seasons), quantized to a **~1.9 GB `Q4_K_M` GGUF**, and served via **Gradio + `llama-cpp-python`** on **Google Cloud Run**.
 
 * **Live Demo (Google Cloud Run):** [supernatural-mini-gpt-593646386735.us-central1.run.app](https://supernatural-mini-gpt-593646386735.us-central1.run.app)
-* **Published Model (Hugging Face):** [Shakya18/supernatural-qwen25-1.5b-gguf](https://huggingface.co/Shakya18/supernatural-qwen25-1.5b-gguf)
+* **Published v2 Model (3B, Hugging Face):** [Shakya18/supernatural-qwen25-3b-gguf](https://huggingface.co/Shakya18/supernatural-qwen25-3b-gguf)
+* **v1 Baseline Model (1.5B):** [Shakya18/supernatural-qwen25-1.5b-gguf](https://huggingface.co/Shakya18/supernatural-qwen25-1.5b-gguf)
 
 ---
 
