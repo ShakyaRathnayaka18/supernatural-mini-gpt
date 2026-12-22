@@ -171,7 +171,13 @@ with gr.Blocks(title="Supernatural Mini-GPT") as demo:
 demo.queue(default_concurrency_limit=1, max_size=10)
 
 if __name__ == "__main__":
-    demo.launch(
-        server_name="0.0.0.0",
-        server_port=int(os.getenv("PORT", "7860")),
+    import uvicorn
+    from fastapi import FastAPI
+
+    fastapi_app = FastAPI()
+    gr.mount_gradio_app(fastapi_app, demo, path="/")
+    uvicorn.run(
+        fastapi_app,
+        host="0.0.0.0",
+        port=int(os.getenv("PORT", "7860")),
     )

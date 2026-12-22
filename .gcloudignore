@@ -1,0 +1,10 @@
+.git/
+data/
+models/
+notebooks/
+scripts/
+app/
+hf_static_space/
+*.md
+.venv/
+__pycache__/

@@ -6,6 +6,7 @@
 
 A fun, multi-character **`Qwen2.5-1.5B-Instruct`** model fine-tuned with **4-bit QLoRA** on **327 real *Supernatural* episode transcripts** (55,595 spoken dialogue lines across all 15 seasons), quantized to a **~986 MB `Q4_K_M` GGUF**, and served via **Gradio + `llama-cpp-python`** in Docker.
 
+* **Live Demo (Google Cloud Run):** [supernatural-mini-gpt-593646386735.us-central1.run.app](https://supernatural-mini-gpt-593646386735.us-central1.run.app)
 * **Published Model (Hugging Face):** [Shakya18/supernatural-qwen25-1.5b-gguf](https://huggingface.co/Shakya18/supernatural-qwen25-1.5b-gguf)
 
 ---
