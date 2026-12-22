@@ -8,13 +8,15 @@ RUN pip install --no-cache-dir -r requirements.txt
 ENV PYTHONUNBUFFERED="1"
 ENV HF_MODEL_REPO="Shakya18/supernatural-qwen25-3b-gguf"
 ENV HF_MODEL_FILE="Qwen2.5-3B-Instruct.Q4_K_M.gguf"
-ENV LLM_THREADS="2"
+ENV LLM_THREADS="4"
 ENV PORT="8080"
 
 # Bake the Q4_K_M GGUF into the image so Cloud Run cold starts are fast
 RUN python -c "from huggingface_hub import hf_hub_download; hf_hub_download('Shakya18/supernatural-qwen25-3b-gguf', 'Qwen2.5-3B-Instruct.Q4_K_M.gguf')"
 
 COPY hf_space/app.py ./app.py
+COPY hf_space/lore_rag.py ./lore_rag.py
+COPY hf_space/supernatural_lore.json ./supernatural_lore.json
 
 EXPOSE 8080
 

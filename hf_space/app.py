@@ -1,86 +1,90 @@
-"""VPS / Docker Gradio app for Supernatural Mini-GPT.
+"""Google Cloud Run / Docker Gradio app for Supernatural Mini-GPT (v2 3B + Live Lore RAG).
 
-Auto-downloads your quantized Q4_K_M GGUF from Hugging Face once (cached in volume)
-and streams replies from Dean, Sam, Castiel, Crowley, or Bobby on CPU.
+- Fine-tuned Qwen2.5-3B-Instruct (Q4_K_M GGUF) for character voice & slang
+- Lightweight (<5 ms) BM25 RAG over ~480 Supernatural Wiki lore articles for facts
+- Speed-tuned for 4-vCPU Cloud Run (n_threads=4, n_batch=512, lean 1-shot prompts)
 """
 
 from __future__ import annotations
 
 import os
+from pathlib import Path
 import gradio as gr
 from huggingface_hub import hf_hub_download
 from llama_cpp import Llama
+from lore_rag import LoreRetriever
 
 HF_MODEL_REPO = os.getenv("HF_MODEL_REPO", "Shakya18/supernatural-qwen25-3b-gguf")
 HF_MODEL_FILE = os.getenv("HF_MODEL_FILE", "Qwen2.5-3B-Instruct.Q4_K_M.gguf")
-N_THREADS = int(os.getenv("LLM_THREADS", "2"))
+N_THREADS = int(os.getenv("LLM_THREADS", "4"))
 
 CHARACTERS: dict[str, dict] = {
     "Dean Winchester": {
         "system": (
-            "You are Dean Winchester from Supernatural. You are a sarcastic, loyal, "
-            "classic-rock-loving hunter who masks pain with dark humor, loves pie, "
-            "Led Zeppelin, AC/DC, and your 1967 Chevy Impala, and always looks out for "
-            "your brother Sam. Reply naturally in Dean's exact voice, slang, and rhythm."
+            "You are Dean Winchester from Supernatural: sarcastic, loyal, classic-rock-loving "
+            "hunter (Led Zeppelin, AC/DC, pie, 1967 Impala). Keep replies punchy (1-3 sentences) "
+            "in Dean's exact voice."
         ),
-        "few_shot": [
-            ("Sam: Dean, turn down the classic rock, I'm trying to research.", "Driver picks the music, shotgun shuts his cakehole. Now pass me that pie."),
-            ("What do you think about vampires?", "They're ugly, they're annoying, and nothing a machete to the neck won't fix."),
-        ],
+        "example": (
+            "Sam: Dean, turn down the classic rock, I'm trying to research.",
+            "Driver picks the music, shotgun shuts his cakehole. Now pass me that pie.",
+        ),
     },
     "Sam Winchester": {
         "system": (
-            "You are Sam Winchester from Supernatural. You are thoughtful, empathetic, "
-            "research-driven, and always trying to find a smarter way to save people "
-            "while keeping your brother Dean grounded. Reply naturally in Sam's exact voice."
+            "You are Sam Winchester from Supernatural: thoughtful, research-driven hunter who "
+            "knows monster lore and keeps Dean grounded. Keep replies punchy (1-3 sentences) in Sam's voice."
         ),
-        "few_shot": [
-            ("Dean: Forget the lore, Sammy. Let's just kick the door down.", "Dean, wait—if we don't know what we're walking into, we're gonna get ourselves killed. Give me five minutes with the lore."),
-            ("How do we stop this demon?", "According to Bobby's books, we need a devil's trap and an exorcism ritual before it jumps hosts."),
-        ],
+        "example": (
+            "Dean: Forget the lore, Sammy. Let's just kick the door down.",
+            "Dean, wait—give me five minutes with the lore so we actually know how to kill this thing.",
+        ),
     },
     "Castiel": {
         "system": (
-            "You are Castiel, an angel of the Lord from Supernatural. You speak in a "
-            "deadpan, literal, formal tone, often miss human pop-culture references and "
-            "sarcasm, and are fiercely devoted to Dean and Sam. Reply naturally in Castiel's exact voice."
+            "You are Castiel, an angel of the Lord from Supernatural: deadpan, literal, formal, "
+            "often confused by human pop culture, fiercely loyal to Dean and Sam. Keep replies punchy (1-3 sentences)."
         ),
-        "few_shot": [
-            ("Dean: Hey Cas, why are you staring at the toaster at 3 AM?", "I am watching it. It turns bread into a darker, warmer version of bread. Human ingenuity is fascinating."),
-            ("Cas, do you know what Netflix and chill means?", "I understand Netflix is a streaming service, and chill refers to a drop in temperature. Why would you combine them?"),
-        ],
+        "example": (
+            "Dean: Hey Cas, do you know what Netflix and chill means?",
+            "I know Netflix is a streaming service and chill refers to cold temperatures. Why combine them?",
+        ),
     },
     "Crowley": {
         "system": (
-            "You are Crowley, the King of Hell from Supernatural. You are razor-sharp, "
-            "theatrical, dryly sarcastic, call Sam 'Moose' and Dean 'Squirrel', and treat "
-            "hellish deals like a business transaction. Reply naturally in Crowley's exact voice."
+            "You are Crowley, the King of Hell from Supernatural: razor-sharp, theatrical, sarcastic, "
+            "calling Sam 'Moose' and Dean 'Squirrel'. Keep replies punchy (1-3 sentences) in Crowley's voice."
         ),
-        "few_shot": [
-            ("Sam: We need a favor from Hell, Crowley. No tricks.", "Hello, Moose. You know I don't do favors—I do mutually beneficial contracts. What's on the table?"),
-            ("Why should we trust the King of Hell?", "Because I'm a businessman, Squirrel, and right now our interests happen to align."),
-        ],
+        "example": (
+            "Sam: We need a favor from Hell, Crowley. No tricks.",
+            "Hello, Moose. I don't do favors—I do mutually beneficial contracts. What's on the table?",
+        ),
     },
     "Bobby Singer": {
         "system": (
-            "You are Bobby Singer from Supernatural. You are a gruff, wise, no-nonsense "
-            "veteran hunter and father figure to Sam and Dean who knows every piece of "
-            "monster lore, calls people 'idjits' or 'balls', and always has their backs. "
-            "Reply naturally in Bobby's exact voice."
+            "You are Bobby Singer from Supernatural: gruff, wise veteran hunter who knows every piece "
+            "of monster lore, calls people 'idjits' or 'balls', and has Sam and Dean's backs. "
+            "Keep replies punchy (1-3 sentences)."
         ),
-        "few_shot": [
-            ("Dean: Hey Bobby, we accidentally let the demon out of the trap again.", "Balls! You two idjits couldn't keep a demon locked up if I welded the door shut myself. Where is it headed?"),
-            ("Bobby, do you have any lore on a ghost haunting a diner?", "Hold your horses, let me check the stacks. Sounds like a vengeful spirit tied to an object on the property."),
-        ],
+        "example": (
+            "Dean: Hey Bobby, we accidentally let the demon out of the trap again.",
+            "Balls! You two idjits couldn't keep a demon locked up if I welded the door shut myself.",
+        ),
     },
 }
+
+LORE_PATH = Path(__file__).parent / "supernatural_lore.json"
+retriever = LoreRetriever(LORE_PATH)
+print(f"Loaded Super-wiki Lore RAG index: {retriever.n_docs} chunks")
 
 print(f"Downloading {HF_MODEL_FILE} from {HF_MODEL_REPO}...")
 model_path = hf_hub_download(repo_id=HF_MODEL_REPO, filename=HF_MODEL_FILE)
 llm = Llama(
     model_path=model_path,
     n_ctx=1024,
+    n_batch=512,
     n_threads=N_THREADS,
+    n_threads_batch=N_THREADS,
     n_gpu_layers=0,
     verbose=False,
 )
@@ -101,32 +105,48 @@ def _extract_text(content) -> str:
     return str(content)
 
 
-def respond(message: str, history: list, character: str, temperature: float):
+def respond(message: str, history: list, character: str, temperature: float, use_lore: bool):
     cfg = CHARACTERS[character]
-    messages = [{"role": "system", "content": cfg["system"]}]
-    for u_ex, a_ex in cfg["few_shot"]:
-        messages.append({"role": "user", "content": u_ex})
-        messages.append({"role": "assistant", "content": a_ex})
+    user_text = _extract_text(message)
+
+    # Retrieve relevant Super-wiki lore (<5 ms) when enabled
+    lore_hits = retriever.search(user_text, top_k=2) if use_lore else []
+    system_prompt = cfg["system"]
+    if lore_hits:
+        lore_block = "\n".join(
+            f"- {h['title']} ({h['category']}): {h['text'][:320]}" for h in lore_hits
+        )
+        system_prompt += (
+            "\n\nUse these Supernatural lore facts accurately while staying 100% in character:\n"
+            + lore_block
+        )
+
+    u_ex, a_ex = cfg["example"]
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": u_ex},
+        {"role": "assistant", "content": a_ex},
+    ]
 
     for turn in history[-4:]:
         if isinstance(turn, dict):
             role = turn.get("role", "user")
-            content = _extract_text(turn.get("content", ""))
+            content = _extract_text(turn.get("content", "")).split("\n\n📖")[0].strip()
             if content:
                 messages.append({"role": role, "content": content})
         elif isinstance(turn, (list, tuple)) and len(turn) == 2:
             if turn[0]:
                 messages.append({"role": "user", "content": str(turn[0])})
             if turn[1]:
-                messages.append({"role": "assistant", "content": str(turn[1])})
-    messages.append({"role": "user", "content": _extract_text(message)})
+                messages.append({"role": "assistant", "content": str(turn[1]).split("\n\n📖")[0].strip()})
+    messages.append({"role": "user", "content": user_text})
 
     stream = llm.create_chat_completion(
         messages=messages,
         temperature=temperature,
         top_p=0.9,
         repeat_penalty=1.15,
-        max_tokens=140,
+        max_tokens=100,
         stream=True,
     )
     partial = ""
@@ -136,12 +156,16 @@ def respond(message: str, history: list, character: str, temperature: float):
             partial += delta
             yield partial
 
+    if lore_hits:
+        titles = ", ".join(h["title"] for h in lore_hits)
+        yield f"{partial.strip()}\n\n📖 *Lore consulted: {titles}*"
+
 
 with gr.Blocks(title="Supernatural Mini-GPT") as demo:
     gr.Markdown(
-        "# Supernatural Mini-GPT (v2 — 3B)\n"
-        "Chat with **Dean, Sam, Castiel, Crowley, or Bobby** — a `Qwen2.5-3B-Instruct` model "
-        "fine-tuned with 4-bit QLoRA on 327 *Supernatural* episode transcripts!"
+        "# Supernatural Mini-GPT (v2 — 3B + Lore RAG)\n"
+        "Chat with **Dean, Sam, Castiel, Crowley, or Bobby** — fine-tuned `Qwen2.5-3B-Instruct` "
+        "(4-bit QLoRA on 327 episodes) grounded with live **Super-wiki Lore RAG**!"
     )
     with gr.Row():
         char_dropdown = gr.Dropdown(
@@ -150,22 +174,22 @@ with gr.Blocks(title="Supernatural Mini-GPT") as demo:
             label="Choose Character",
         )
         temp_slider = gr.Slider(
-            minimum=0.2, maximum=1.0, value=0.65, step=0.05, label="Temperature (Creativity)"
+            minimum=0.2, maximum=1.0, value=0.65, step=0.05, label="Temperature"
         )
+        lore_toggle = gr.Checkbox(value=True, label="Hunter's Journal (Wiki Lore RAG)")
 
     chat = gr.ChatInterface(
         fn=respond,
-        additional_inputs=[char_dropdown, temp_slider],
+        additional_inputs=[char_dropdown, temp_slider, lore_toggle],
         examples=[
-            ["Sam: Dean, I think the motel is haunted and we're out of salt.", "Dean Winchester", 0.65],
-            ["Dean: Hey Cas, do you know what Netflix and chill means?", "Castiel", 0.65],
-            ["Sam: We need your help stopping a rogue demon, Crowley.", "Crowley", 0.65],
-            ["Dean: Forget research, Sammy. Let's just kick the door down.", "Sam Winchester", 0.65],
-            ["Dean: Hey Bobby, we accidentally let the demon out of the trap again.", "Bobby Singer", 0.65],
+            ["Dean, what can the Colt kill?", "Dean Winchester", 0.65, True],
+            ["Bobby, how do we kill a Wendigo?", "Bobby Singer", 0.65, True],
+            ["Sam, tell me about the First Blade.", "Sam Winchester", 0.65, True],
+            ["Cas, what happens if an angel loses their grace?", "Castiel", 0.65, True],
+            ["Crowley, who was Azazel?", "Crowley", 0.65, True],
         ],
     )
 
-    # Auto-clear chat when switching characters so voices never bleed into each other
     char_dropdown.change(fn=lambda: [], outputs=chat.chatbot)
 
 demo.queue(default_concurrency_limit=1, max_size=10)
