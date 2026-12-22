@@ -48,7 +48,7 @@ supernatural-mini-gpt/
 ## Deploy on a VPS / Dokploy (Recommended)
 
 ```bash
-git clone https://github.com/<your-username>/supernatural-mini-gpt.git
+git clone https://github.com/ShakyaRathnayaka18/supernatural-mini-gpt.git
 cd supernatural-mini-gpt
 docker compose up -d --build
 ```
