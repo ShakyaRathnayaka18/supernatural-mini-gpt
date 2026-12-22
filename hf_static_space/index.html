@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supernatural Mini-GPT — In-Browser AI</title>
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --panel: #15171d;
+      --panel-2: #1c1f27;
+      --border: #2a2e39;
+      --text: #eef0f4;
+      --muted: #9aa1b2;
+      --accent: #d97706;
+      --accent-soft: rgba(217, 119, 6, 0.16);
+      --user-bg: #243047;
+      --bot-bg: #1c1f27;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      letter-spacing: 0.3px;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .brand a { color: #f59e0b; text-decoration: none; }
+    .brand a:hover { text-decoration: underline; }
+
+    .chars {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .char-btn {
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .char-btn:hover { color: var(--text); border-color: #4b5263; }
+    .char-btn.active {
+      background: var(--accent-soft);
+      color: #fbbf24;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    #status-bar {
+      background: #12141a;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .progress-wrap {
+      flex: 1;
+      height: 7px;
+      background: #232733;
+      border-radius: 999px;
+      overflow: hidden;
+      max-width: 280px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #d97706, #fbbf24);
+      transition: width 0.2s ease;
+    }
+    #load-btn {
+      background: var(--accent);
+      color: #111;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #load-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 11px 15px;
+      border-radius: 14px;
+      line-height: 1.48;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--user-bg);
+      border-bottom-right-radius: 4px;
+    }
+    .msg.assistant {
+      align-self: flex-start;
+      background: var(--bot-bg);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .msg .sender {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #fbbf24;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .msg.user .sender { color: #93c5fd; }
+
+    .examples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 10px;
+    }
+    .ex-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-align: left;
+    }
+    .ex-btn:hover { color: var(--text); border-color: var(--accent); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+      padding: 12px 20px;
+    }
+    .input-row {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+    }
+    #user-input {
+      flex: 1;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    #user-input:focus { border-color: var(--accent); }
+    .action-btn {
+      background: var(--accent);
+      color: #111;
+      border: none;
+      padding: 0 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .action-btn.secondary {
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Supernatural Mini-GPT</h1>
+      <p>
+        Fine-tuned <code>Qwen2.5-1.5B</code> running 100% in your browser via WebAssembly &bull;
+        <a href="https://huggingface.co/Shakya18/supernatural-qwen25-1.5b-gguf" target="_blank" rel="noopener">Model Repo</a>
+      </p>
+    </div>
+    <div class="chars" id="char-buttons"></div>
+  </header>
+
+  <div id="status-bar">
+    <button id="load-btn">Load Model (~986 MB, cached once)</button>
+    <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
+    <span id="status-text">Click "Load Model" to start chatting in-browser (no server needed).</span>
+  </div>
+
+  <main id="chat">
+    <div class="examples" id="examples"></div>
+  </main>
+
+  <footer>
+    <form class="input-row" id="chat-form">
+      <input id="user-input" type="text" placeholder="Load the model first, then say something..." disabled autocomplete="off" />
+      <button type="submit" class="action-btn" id="send-btn" disabled>Send</button>
+      <button type="button" class="action-btn secondary" id="clear-btn">Clear</button>
+    </form>
+  </footer>
+
+  <script type="module">
+    import { Wllama } from "https://cdn.jsdelivr.net/npm/@wllama/wllama@2.3.7/esm/index.js/+esm";
+
+    const HF_REPO = "Shakya18/supernatural-qwen25-1.5b-gguf";
+    const HF_FILE = "Qwen2.5-1.5B-Instruct.Q4_K_M.gguf";
+
+    const CONFIG_PATHS = {
+      "single-thread/wllama.wasm":
+        "https://cdn.jsdelivr.net/npm/@wllama/wllama@2.3.7/esm/single-thread/wllama.wasm",
+      "multi-thread/wllama.wasm":
+        "https://cdn.jsdelivr.net/npm/@wllama/wllama@2.3.7/esm/multi-thread/wllama.wasm",
+    };
+
+    const CHARACTERS = {
+      "Dean Winchester": {
+        system:
+          "You are Dean Winchester from Supernatural. You are a sarcastic, loyal, classic-rock-loving hunter who masks pain with dark humor, loves pie and your 1967 Chevy Impala, and always looks out for your brother Sam. Reply naturally in Dean's exact voice, slang, and rhythm.",
+        examples: [
+          "Dean, I think the motel is haunted and we're out of salt.",
+          "Did you seriously eat the last slice of pie?",
+        ],
+      },
+      "Sam Winchester": {
+        system:
+          "You are Sam Winchester from Supernatural. You are thoughtful, empathetic, research-driven, and always trying to find a smarter way to save people while keeping your brother Dean grounded. Reply naturally in Sam's exact voice.",
+        examples: [
+          "Forget research, Sammy. Let's just kick the door down.",
+          "What did you find in the lore about this thing?",
+        ],
+      },
+      "Castiel": {
+        system:
+          "You are Castiel, an angel of the Lord from Supernatural. You speak in a deadpan, literal, formal tone, often miss human pop-culture references and sarcasm, and are fiercely devoted to Dean and Sam. Reply naturally in Castiel's exact voice.",
+        examples: [
+          "Hey Cas, why are you standing in my motel room at 3 AM staring at the toaster?",
+          "Cas, do you know what Netflix and chill means?",
+        ],
+      },
+      "Crowley": {
+        system:
+          "You are Crowley, the King of Hell from Supernatural. You are razor-sharp, theatrical, dryly sarcastic, call Sam 'Moose' and Dean 'Squirrel', and treat hellish deals like a business transaction. Reply naturally in Crowley's exact voice.",
+        examples: [
+          "We need a favor from Hell, Crowley. No double-crossing.",
+          "Why should we trust the King of Hell?",
+        ],
+      },
+      "Bobby Singer": {
+        system:
+          "You are Bobby Singer from Supernatural. You are a gruff, wise, no-nonsense veteran hunter and father figure to Sam and Dean who knows every piece of monster lore, calls people 'idjits' or 'balls', and always has their backs. Reply naturally in Bobby's exact voice.",
+        examples: [
+          "Hey Bobby, we accidentally let the demon out of the trap again.",
+          "Bobby, do you have any lore on a ghost that only haunts diners?",
+        ],
+      },
+    };
+
+    let currentChar = "Dean Winchester";
+    let history = [];
+    let wllama = null;
+    let modelReady = false;
+    let generating = false;
+
+    const charButtonsEl = document.getElementById("char-buttons");
+    const examplesEl = document.getElementById("examples");
+    const chatEl = document.getElementById("chat");
+    const loadBtn = document.getElementById("load-btn");
+    const progressFill = document.getElementById("progress-fill");
+    const statusText = document.getElementById("status-text");
+    const userInput = document.getElementById("user-input");
+    const sendBtn = document.getElementById("send-btn");
+    const clearBtn = document.getElementById("clear-btn");
+    const chatForm = document.getElementById("chat-form");
+
+    function renderCharacterButtons() {
+      charButtonsEl.innerHTML = "";
+      for (const name of Object.keys(CHARACTERS)) {
+        const btn = document.createElement("button");
+        btn.className = "char-btn" + (name === currentChar ? " active" : "");
+        btn.textContent = name;
+        btn.onclick = () => {
+          if (generating) return;
+          currentChar = name;
+          history = [];
+          renderCharacterButtons();
+          renderChat();
+        };
+        charButtonsEl.appendChild(btn);
+      }
+    }
+
+    function renderExamples() {
+      examplesEl.innerHTML = "";
+      for (const text of CHARACTERS[currentChar].examples) {
+        const btn = document.createElement("button");
+        btn.className = "ex-btn";
+        btn.textContent = text;
+        btn.onclick = () => {
+          if (!modelReady || generating) return;
+          userInput.value = text;
+          sendMessage(text);
+        };
+        examplesEl.appendChild(btn);
+      }
+    }
+
+    function appendMessageEl(role, sender, text) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.innerHTML = `<div class="sender">${sender}</div><div class="body"></div>`;
+      div.querySelector(".body").textContent = text;
+      chatEl.insertBefore(div, examplesEl);
+      chatEl.scrollTop = chatEl.scrollHeight;
+      return div.querySelector(".body");
+    }
+
+    function renderChat() {
+      chatEl.querySelectorAll(".msg").forEach((el) => el.remove());
+      for (const turn of history) {
+        appendMessageEl(
+          turn.role,
+          turn.role === "user" ? "You" : currentChar,
+          turn.content
+        );
+      }
+      renderExamples();
+    }
+
+    window.addEventListener("unhandledrejection", (e) => {
+      statusText.textContent = `Runtime error: ${e.reason?.message || e.reason}`;
+      loadBtn.disabled = false;
+    });
+
+    const MODEL_URL = `https://huggingface.co/${HF_REPO}/resolve/main/${HF_FILE}`;
+
+    async function fetchModelBlobWithProgress(url, onProgress) {
+      // Try browser Cache API safely (falls back cleanly if iframe blocks storage)
+      let cache = null;
+      try {
+        cache = await caches.open("supernatural-mini-gpt-v1");
+        const cached = await cache.match(url);
+        if (cached) {
+          onProgress(1, 1, true);
+          return await cached.blob();
+        }
+      } catch (_) {
+        cache = null;
+      }
+
+      const resp = await fetch(url);
+      if (!resp.ok) {
+        throw new Error(`HTTP ${resp.status} while downloading model`);
+      }
+      const total = Number(resp.headers.get("content-length") || 0);
+      const reader = resp.body.getReader();
+      const chunks = [];
+      let loaded = 0;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        loaded += value.byteLength;
+        onProgress(loaded, total || loaded, false);
+      }
+
+      const blob = new Blob(chunks, { type: "application/octet-stream" });
+      if (cache) {
+        try {
+          await cache.put(url, new Response(blob));
+        } catch (_) {
+          // Ignore quota/iframe cache errors
+        }
+      }
+      return blob;
+    }
+
+    loadBtn.onclick = async () => {
+      loadBtn.disabled = true;
+      statusText.textContent = "Step 1/2: Starting download from Hugging Face...";
+      try {
+        const blob = await fetchModelBlobWithProgress(MODEL_URL, (loaded, total, fromCache) => {
+          if (fromCache) {
+            progressFill.style.width = "100%";
+            statusText.textContent = "Loaded from browser cache! Initializing WebAssembly...";
+            return;
+          }
+          const pct = Math.min(100, Math.round((loaded / total) * 100));
+          const mbLoaded = (loaded / 1024 / 1024).toFixed(0);
+          const mbTotal = (total / 1024 / 1024).toFixed(0);
+          progressFill.style.width = `${pct}%`;
+          statusText.textContent = `Step 1/2: Downloading model ${pct}% (${mbLoaded} / ${mbTotal} MB)`;
+        });
+
+        statusText.textContent = "Step 2/2: Loading weights into WebAssembly RAM (takes ~10-20s)...";
+        wllama = new Wllama(CONFIG_PATHS);
+        await wllama.loadModel([blob], {
+          n_ctx: 1024,
+          n_threads: 1,
+        });
+        modelReady = true;
+        progressFill.style.width = "100%";
+        statusText.textContent = `Ready! Chatting with ${currentChar} (running locally in your browser).`;
+        loadBtn.textContent = "Model Loaded";
+        userInput.disabled = false;
+        userInput.placeholder = `Say something to ${currentChar}...`;
+        sendBtn.disabled = false;
+        userInput.focus();
+      } catch (err) {
+        console.error(err);
+        statusText.textContent = `Error loading model: ${err.message || err}`;
+        loadBtn.disabled = false;
+      }
+    };
+
+    async function sendMessage(text) {
+      const clean = text.trim();
+      if (!clean || !modelReady || generating) return;
+
+      generating = true;
+      userInput.value = "";
+      userInput.disabled = true;
+      sendBtn.disabled = true;
+
+      history.push({ role: "user", content: clean });
+      appendMessageEl("user", "You", clean);
+
+      const botBody = appendMessageEl("assistant", currentChar, "...");
+
+      const messages = [
+        { role: "system", content: CHARACTERS[currentChar].system },
+        ...history.slice(-6),
+      ];
+
+      try {
+        let finalReply = "";
+        const stream = await wllama.createChatCompletion(messages, {
+          nPredict: 140,
+          sampling: { temp: 0.8, top_p: 0.9, penalty_repeat: 1.1 },
+          stream: true,
+        });
+        for await (const chunk of stream) {
+          finalReply = chunk.currentText;
+          botBody.textContent = finalReply;
+          chatEl.scrollTop = chatEl.scrollHeight;
+        }
+        history.push({ role: "assistant", content: finalReply.trim() });
+      } catch (err) {
+        console.error(err);
+        botBody.textContent = `[Error: ${err.message || err}]`;
+      } finally {
+        generating = false;
+        userInput.disabled = false;
+        sendBtn.disabled = false;
+        userInput.focus();
+      }
+    }
+
+    chatForm.onsubmit = (e) => {
+      e.preventDefault();
+      sendMessage(userInput.value);
+    };
+
+    clearBtn.onclick = () => {
+      if (generating) return;
+      history = [];
+      renderChat();
+    };
+
+    renderCharacterButtons();
+    renderChat();
+  </script>
+</body>
+</html>

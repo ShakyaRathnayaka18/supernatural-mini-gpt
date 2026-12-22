@@ -1,0 +1,16 @@
+services:
+  supernatural-mini-gpt:
+    build: .
+    container_name: supernatural-mini-gpt
+    restart: unless-stopped
+    ports:
+      - "7860:7860"
+    environment:
+      - HF_MODEL_REPO=Shakya18/supernatural-qwen25-1.5b-gguf
+      - HF_MODEL_FILE=Qwen2.5-1.5B-Instruct.Q4_K_M.gguf
+      - PORT=7860
+    volumes:
+      - hf_cache:/root/.cache/huggingface
+
+volumes:
+  hf_cache:

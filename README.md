@@ -1,0 +1,60 @@
+# Supernatural Mini-GPT (Dean, Sam, Castiel, Crowley & Bobby)
+
+A fun, multi-character **`Qwen2.5-1.5B-Instruct`** model fine-tuned with **4-bit QLoRA** on **327 real *Supernatural* episode transcripts** (55,595 spoken dialogue lines across all 15 seasons), quantized to a **~986 MB `Q4_K_M` GGUF**, and served via **Gradio + `llama-cpp-python`** in Docker.
+
+* **Published Model (Hugging Face):** [Shakya18/supernatural-qwen25-1.5b-gguf](https://huggingface.co/Shakya18/supernatural-qwen25-1.5b-gguf)
+
+---
+
+## Training Summary (Colab Free T4, 4-bit QLoRA via Unsloth)
+
+* **Dataset:** 327 episodes fetched via Super-wiki MediaWiki API → 55,595 cleaned dialogue lines → **8,796 train / 3,129 val** ChatML pairs (episode-level 90/10 split, zero leakage).
+* **Base Model:** `unsloth/Qwen2.5-1.5B-Instruct-bnb-4bit` (`r=16`, `lora_alpha=32`, cosine LR `2e-4`).
+
+| Step | Training Loss | Validation Loss | Entropy | Mean Token Accuracy | Tokens Seen |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 1.647 | 1.618 | 1.622 | 68.3% | 817,636 |
+| 200 | 1.488 | 1.544 | 1.498 | 69.3% | 1,628,963 |
+| 250 | **1.478** | **1.541** | 1.496 | **69.4%** | **2,037,611** |
+
+---
+
+## Project Structure
+
+```text
+supernatural-mini-gpt/
+├── scripts/
+│   ├── fetch_transcripts.py            # Fetches all 327 episodes via Super-wiki MediaWiki API
+│   └── build_dataset.py                # Cleans dialogue -> CSV + episode-split ChatML JSONL
+├── notebooks/
+│   └── train_supernatural_qlora.ipynb  # Google Colab Free T4 QLoRA trainer + HF GGUF push
+├── hf_space/
+│   ├── app.py                          # Streaming Gradio chat UI (downloads GGUF from HF)
+│   └── requirements.txt
+├── hf_static_space/
+│   └── index.html                      # Pure in-browser WebAssembly UI (wllama)
+├── app/
+│   └── chat_ui.py                      # Local Ollama / llama-cpp-python Gradio UI
+├── Dockerfile                          # Production VPS / Dokploy container (port 7860)
+└── docker-compose.yml                  # One-command VPS boot with persistent HF cache
+```
+
+---
+
+## Deploy on a VPS / Dokploy (Recommended)
+
+```bash
+git clone https://github.com/<your-username>/supernatural-mini-gpt.git
+cd supernatural-mini-gpt
+docker compose up -d --build
+```
+The container automatically downloads `Qwen2.5-1.5B-Instruct.Q4_K_M.gguf` once into the `hf_cache` volume and serves the Gradio UI on **port `7860`**.
+
+---
+
+## Rebuild Dataset Locally (Optional)
+
+```powershell
+py -3.13 scripts\fetch_transcripts.py
+py -3.13 scripts\build_dataset.py
+```

@@ -1,0 +1,3 @@
+gradio>=5.0.0
+# Optional if running GGUF directly without Ollama:
+# llama-cpp-python>=0.3.0

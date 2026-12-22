@@ -1,0 +1,17 @@
+# Raw scraped data & large local model binaries
+data/raw/
+data/processed/
+models/*.gguf
+Modelfile
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.env
