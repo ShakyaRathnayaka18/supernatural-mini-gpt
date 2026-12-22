@@ -57,11 +57,34 @@ llm = Llama(
 print("Model loaded and ready!")
 
 
-def respond(message: str, history: list[dict], character: str, temperature: float):
+def _extract_text(content) -> str:
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = []
+        for item in content:
+            if isinstance(item, dict) and "text" in item:
+                parts.append(str(item["text"]))
+            elif isinstance(item, str):
+                parts.append(item)
+        return " ".join(parts)
+    return str(content)
+
+
+def respond(message: str, history: list, character: str, temperature: float):
     messages = [{"role": "system", "content": CHARACTERS[character]}]
     for turn in history[-6:]:
-        messages.append({"role": turn["role"], "content": turn["content"]})
-    messages.append({"role": "user", "content": message})
+        if isinstance(turn, dict):
+            role = turn.get("role", "user")
+            content = _extract_text(turn.get("content", ""))
+            if content:
+                messages.append({"role": role, "content": content})
+        elif isinstance(turn, (list, tuple)) and len(turn) == 2:
+            if turn[0]:
+                messages.append({"role": "user", "content": str(turn[0])})
+            if turn[1]:
+                messages.append({"role": "assistant", "content": str(turn[1])})
+    messages.append({"role": "user", "content": _extract_text(message)})
 
     stream = llm.create_chat_completion(
         messages=messages,
@@ -96,7 +119,6 @@ with gr.Blocks(title="Supernatural Mini-GPT") as demo:
 
     gr.ChatInterface(
         fn=respond,
-        type="messages",
         additional_inputs=[char_dropdown, temp_slider],
         examples=[
             ["Dean, I think the motel is haunted and we're out of salt.", "Dean Winchester", 0.8],
