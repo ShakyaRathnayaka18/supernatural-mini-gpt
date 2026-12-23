@@ -93,13 +93,16 @@ class LoreRetriever:
         seen_titles: set[str] = set()
         for score, idx in scored:
             ch = self.chunks[idx]
-            if ch["title"] in seen_titles:
+            title = ch["title"]
+            if title in seen_titles:
                 continue
             # If #1 is a strong exact title match, drop noisy secondary articles
             if results and results[0]["score"] >= 14.0 and score < results[0]["score"] * 0.75:
                 break
-            seen_titles.add(ch["title"])
-            results.append({**ch, "score": round(score, 2)})
+            seen_titles.add(title)
+            # Combine all chunks for this matched article so the character gets complete lore
+            full_text = " ".join(c["text"] for c in self.chunks if c["title"] == title)
+            results.append({**ch, "text": full_text, "score": round(score, 2)})
             if len(results) >= top_k:
                 break
         return results

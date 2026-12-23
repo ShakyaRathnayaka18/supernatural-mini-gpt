@@ -81,7 +81,7 @@ print(f"Downloading {HF_MODEL_FILE} from {HF_MODEL_REPO}...")
 model_path = hf_hub_download(repo_id=HF_MODEL_REPO, filename=HF_MODEL_FILE)
 llm = Llama(
     model_path=model_path,
-    n_ctx=1024,
+    n_ctx=2048,
     n_batch=512,
     n_threads=N_THREADS,
     n_threads_batch=N_THREADS,
@@ -113,12 +113,13 @@ def respond(message: str, history: list, character: str, temperature: float, use
     lore_hits = retriever.search(user_text, top_k=2) if use_lore else []
     system_prompt = cfg["system"]
     if lore_hits:
-        char_limit = 550 if len(lore_hits) == 1 else 320
+        char_limit = 1400 if len(lore_hits) == 1 else 700
         lore_block = "\n".join(
             f"- {h['title']} ({h['category']}): {h['text'][:char_limit]}" for h in lore_hits
         )
         system_prompt += (
-            "\n\nBase your factual lore answer ONLY on these Supernatural facts (do not invent details), "
+            "\n\nGive a thorough, detailed answer (4-6 sentences) covering origins, powers, "
+            "and key events using ONLY these Supernatural lore facts (do not invent details), "
             "delivered 100% in character:\n" + lore_block
         )
 
@@ -147,7 +148,7 @@ def respond(message: str, history: list, character: str, temperature: float, use
         temperature=temperature,
         top_p=0.9,
         repeat_penalty=1.15,
-        max_tokens=85,
+        max_tokens=200,
         stream=True,
     )
     partial = ""
