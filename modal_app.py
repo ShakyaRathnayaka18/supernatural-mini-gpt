@@ -25,14 +25,18 @@ def download_model() -> None:
 
 
 image = (
-    modal.Image.debian_slim(python_version="3.12")
+    modal.Image.from_registry(
+        "nvidia/cuda:12.4.1-runtime-ubuntu22.04",
+        add_python="3.12",
+    )
+    .apt_install("libgomp1")
     .pip_install(
         "gradio>=5.0.0",
         "fastapi>=0.115.0",
         "huggingface_hub>=0.26.0",
     )
     .pip_install(
-        "llama-cpp-python>=0.3.0",
+        "llama-cpp-python==0.3.4",
         extra_index_url="https://abetlen.github.io/llama-cpp-python/whl/cu124",
     )
     .run_function(download_model)
@@ -45,11 +49,11 @@ app = modal.App("supernatural-mini-gpt", image=image)
 
 @app.function(
     gpu="T4",
-    scaledown_window=120,  # Scale to $0 after 2 minutes idle
+    scaledown_window=90,   # Scale to $0 after 90 seconds idle
     max_containers=1,      # Cost guardrail
     timeout=300,
 )
-@modal.concurrent(max_inputs=8)
+@modal.concurrent(max_inputs=100)
 @modal.asgi_app()
 def web_app():
     import sys
@@ -117,8 +121,11 @@ def web_app():
         },
     }
 
+    import llama_cpp
+
     retriever = LoreRetriever(Path("/root/supernatural_lore.json"))
     model_path = hf_hub_download(repo_id=HF_MODEL_REPO, filename=HF_MODEL_FILE)
+    print("CUDA GPU offload supported:", llama_cpp.llama_supports_gpu_offload())
     llm = Llama(
         model_path=model_path,
         n_ctx=2048,
