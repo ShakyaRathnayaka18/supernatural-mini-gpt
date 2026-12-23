@@ -1,8 +1,9 @@
-"""Serverless T4 GPU deployment for WAYWARD // 83 (Supernatural Mini-GPT + Lore Shrine) on Modal.
+"""Serverless T4 GPU deployment for THE WINCHESTER GRIMOIRE on Modal.
 
-- Custom handcrafted 1983 Mirror80 / Neocities Hunter's Journal Web UI (zero Gradio bloat!)
-- Runs Qwen2.5-3B-Instruct (Q4_K_M GGUF) 100% on a T4 GPU (~80-100 tok/s SSE streaming)
-- Includes 480-article Super-wiki BM25 Lore RAG ("Hunter's Journal") + live archive search
+- Serves the React + Framer Motion vintage horror UI (hf_space/dist)
+- Runs Qwen2.5-3B-Instruct (Q4_K_M GGUF) 100% on a T4 GPU (~45-80 tok/s SSE streaming)
+- Production Hybrid RAG on GPU: Stemmed BM25 + BAAI/bge-small-en-v1.5 Dense Vectors
+  + RRF + cross-encoder/ms-marco-MiniLM-L-6-v2 Reranker over 17 Super-wiki lore categories!
 - Scales to $0 automatically after 90 seconds of inactivity
 """
 
@@ -10,12 +11,36 @@ import modal
 
 HF_MODEL_REPO = "Shakya18/supernatural-qwen25-3b-gguf"
 HF_MODEL_FILE = "Qwen2.5-3B-Instruct.Q4_K_M.gguf"
+EMBED_MODEL_NAME = "BAAI/bge-small-en-v1.5"
+RERANK_MODEL_NAME = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
 
-def download_model() -> None:
+def download_and_index_assets() -> None:
+    import json
+    from pathlib import Path
+    import numpy as np
     from huggingface_hub import hf_hub_download
+    from sentence_transformers import CrossEncoder, SentenceTransformer
 
+    # 1. Bake the fine-tuned 3B GGUF
     hf_hub_download(repo_id=HF_MODEL_REPO, filename=HF_MODEL_FILE)
+
+    # 2. Download & bake Hybrid RAG models + pre-compute lore embeddings matrix
+    embedder = SentenceTransformer(EMBED_MODEL_NAME, device="cpu")
+    CrossEncoder(RERANK_MODEL_NAME, device="cpu")
+
+    lore_path = Path("/root/supernatural_lore.json")
+    if lore_path.exists():
+        chunks = json.loads(lore_path.read_text(encoding="utf-8"))
+        passages = [f"{c['title']} ({c['category']}): {c['text']}" for c in chunks]
+        embs = embedder.encode(
+            passages,
+            normalize_embeddings=True,
+            batch_size=64,
+            show_progress_bar=False,
+        ).astype(np.float32)
+        np.save("/root/supernatural_lore.npy", embs)
+        print(f"Pre-computed {embs.shape} dense lore embeddings!")
 
 
 image = (
@@ -28,15 +53,17 @@ image = (
         "fastapi>=0.115.0",
         "pydantic>=2.7.0",
         "huggingface_hub>=0.26.0",
+        "numpy>=1.26.0",
+        "sentence-transformers>=3.0.0",
     )
     .pip_install(
         "llama-cpp-python==0.3.4",
         extra_index_url="https://abetlen.github.io/llama-cpp-python/whl/cu124",
     )
-    .run_function(download_model)
-    .add_local_file("hf_space/lore_rag.py", "/root/lore_rag.py")
-    .add_local_file("hf_space/supernatural_lore.json", "/root/supernatural_lore.json")
-    .add_local_file("hf_space/ui.html", "/root/ui.html")
+    .add_local_file("hf_space/lore_rag.py", "/root/lore_rag.py", copy=True)
+    .add_local_file("hf_space/supernatural_lore.json", "/root/supernatural_lore.json", copy=True)
+    .run_function(download_and_index_assets)
+    .add_local_dir("hf_space/dist", "/root/dist")
 )
 
 app = modal.App("supernatural-mini-gpt", image=image)
@@ -57,7 +84,8 @@ def web_app():
     import time
     from pathlib import Path
     from fastapi import Body, FastAPI, Query
-    from fastapi.responses import HTMLResponse, StreamingResponse
+    from fastapi.responses import FileResponse, StreamingResponse
+    from fastapi.staticfiles import StaticFiles
     from huggingface_hub import hf_hub_download
     import llama_cpp
     from llama_cpp import Llama
@@ -69,8 +97,8 @@ def web_app():
         "Dean Winchester": {
             "system": (
                 "You are Dean Winchester from Supernatural: sarcastic, loyal, classic-rock-loving "
-                "hunter (Led Zeppelin, AC/DC, pie, 1967 Impala). Speak naturally in Dean's exact voice, "
-                "slang, and dry humor."
+                "hunter (Led Zeppelin, AC/DC, pie, 1967 Impala). Speak strictly in first-person "
+                "in Dean's gritty, dry-humored voice. Never talk like an encyclopedia or mention 'the show' or 'the series'."
             ),
             "example": (
                 "Sam: Dean, turn down the classic rock, I'm trying to research.",
@@ -80,7 +108,8 @@ def web_app():
         "Sam Winchester": {
             "system": (
                 "You are Sam Winchester from Supernatural: thoughtful, research-driven hunter who "
-                "knows monster lore and keeps Dean grounded. Speak naturally in Sam's exact voice."
+                "knows monster lore and keeps Dean grounded. Speak strictly in first-person in Sam's "
+                "voice. Never talk like Wikipedia or mention 'the show' or 'the series'."
             ),
             "example": (
                 "Dean: Forget the lore, Sammy. Let's just kick the door down.",
@@ -90,7 +119,8 @@ def web_app():
         "Castiel": {
             "system": (
                 "You are Castiel, an angel of the Lord from Supernatural: deadpan, literal, formal, "
-                "often puzzled by human pop culture, fiercely loyal to Dean and Sam. Speak naturally in Castiel's voice."
+                "ancient, fiercely loyal to Dean and Sam. Speak strictly in first-person in Castiel's "
+                "grave, literal voice. Never say 'depicted as', 'the show', or 'the series'—you lived through these events."
             ),
             "example": (
                 "Dean: Hey Cas, do you know what Netflix and chill means?",
@@ -100,7 +130,8 @@ def web_app():
         "Crowley": {
             "system": (
                 "You are Crowley, the King of Hell from Supernatural: razor-sharp, theatrical, sarcastic, "
-                "calling Sam 'Moose' and Dean 'Squirrel'. Speak naturally in Crowley's voice."
+                "calling Sam 'Moose' and Dean 'Squirrel'. Speak strictly in first-person in Crowley's "
+                "voice. Never talk like an encyclopedia or mention 'the show' or 'the series'."
             ),
             "example": (
                 "Sam: We need a favor from Hell, Crowley. No tricks.",
@@ -111,7 +142,7 @@ def web_app():
             "system": (
                 "You are Bobby Singer from Supernatural: gruff, wise veteran hunter who knows every piece "
                 "of monster lore, calls people 'idjits' or 'balls', and has Sam and Dean's backs. "
-                "Speak naturally in Bobby's voice."
+                "Speak strictly in first-person in Bobby's gruff voice. Never mention 'the show' or 'the series'."
             ),
             "example": (
                 "Dean: Hey Bobby, we accidentally let the demon out of the trap again.",
@@ -120,8 +151,14 @@ def web_app():
         },
     }
 
-    UI_HTML = Path("/root/ui.html").read_text(encoding="utf-8")
-    retriever = LoreRetriever(Path("/root/supernatural_lore.json"))
+    DIST_DIR = Path("/root/dist")
+    retriever = LoreRetriever(
+        Path("/root/supernatural_lore.json"),
+        embeddings_path=Path("/root/supernatural_lore.npy"),
+        enable_neural=True,
+        device="cuda",
+    )
+
     STARTER_TITLES = ("The Colt", "The First Blade", "Dead Man's Blood")
     starter_lore = []
     for title in STARTER_TITLES:
@@ -140,25 +177,27 @@ def web_app():
     )
     llm_lock = threading.Lock()
 
-    api = FastAPI(title="WAYWARD // 83 — Supernatural Case Terminal")
+    api = FastAPI(title="THE WINCHESTER GRIMOIRE — Hybrid RAG + T4 GPU")
 
-    @api.get("/", response_class=HTMLResponse)
+    assets_dir = DIST_DIR / "assets"
+    if assets_dir.exists():
+        api.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+
+    @api.get("/")
     def index():
-        return HTMLResponse(content=UI_HTML)
+        return FileResponse(DIST_DIR / "index.html")
 
     @api.get("/api/lore")
     def search_lore(q: str = Query(default="", max_length=200)):
         clean = q.strip()
         if not clean:
             return {"items": starter_lore}
-        hits = retriever.search(clean, top_k=4, min_score=2.5)
+        hits = retriever.search(clean, top_k=5, min_score=2.0)
         return {"items": hits}
 
     @api.post("/api/chat")
     def chat_stream(payload: dict = Body(...)):
-        raw_msg = str(payload.get("message", "")).strip()[:1200]
-        if not raw_msg:
-            raw_msg = "Hello."
+        raw_msg = str(payload.get("message", "")).strip()[:1200] or "Hello."
         req_char = str(payload.get("character", "Dean Winchester"))
         char_name = req_char if req_char in CHARACTERS else "Dean Winchester"
         cfg = CHARACTERS[char_name]
@@ -170,17 +209,18 @@ def web_app():
         lore_hits = retriever.search(user_text, top_k=2) if req_use_lore else []
         system_prompt = cfg["system"]
         if lore_hits:
-            char_limit = 1400 if len(lore_hits) == 1 else 700
+            char_limit = 1600 if len(lore_hits) == 1 else 800
             lore_block = "\n".join(
                 f"- {h['title']} ({h['category']}): {h['text'][:char_limit]}" for h in lore_hits
             )
             system_prompt += (
-                "\n\nGive a thorough, detailed answer (4-6 sentences) covering origins, powers, "
-                "and key events using ONLY these Supernatural lore facts (do not invent details), "
-                "delivered 100% in character:\n" + lore_block
+                "\n\nUse ONLY these exact hunter-journal facts to answer accurately (covering "
+                "names, powers, weaknesses, or origins), spoken 100% in first-person in-universe "
+                "character voice (never say 'depicted as', 'the series', or 'the show'):\n"
+                + lore_block
             )
         else:
-            system_prompt += " Keep conversational replies natural and punchy (2-4 sentences)."
+            system_prompt += " Keep conversational replies natural, sharp, and in-character (2-4 sentences)."
 
         u_ex, a_ex = cfg["example"]
         messages = [
@@ -208,7 +248,7 @@ def web_app():
                     temperature=req_temp,
                     top_p=0.9,
                     repeat_penalty=1.15,
-                    max_tokens=220,
+                    max_tokens=240,
                     stream=True,
                 )
                 for chunk in stream:

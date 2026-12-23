@@ -1,8 +1,9 @@
-"""Fetch Supernatural Lore articles from Super-wiki MediaWiki API for lightweight RAG.
+"""Fetch comprehensive Supernatural Lore corpus from Super-wiki MediaWiki API for Hybrid RAG.
 
-Pulls clean plain-text extracts for Demons, Angels, Weapons & Mystical Artifacts,
-Ghosts, Vampires, Hunters, and Supernatural Abilities, then chunks them into a
-compact JSON file (~1-2 MB) ready to ship inside Docker / Cloud Run.
+Pulls clean, section-aware lore prose across 17 major Supernatural categories
+(Creatures & Spirits, Angel Lore, Demonology, Weapons & Mystical Artifacts,
+Symbols & Rituals, Deities, Witches, Urban Legends, Leviathan, Reapers, etc.)
+and saves a compact JSON file ready for Hybrid BM25 + Dense Vector + Reranker RAG.
 """
 
 from __future__ import annotations
@@ -19,16 +20,30 @@ API_URL = "https://supernaturalwiki.com/w/api.php"
 USER_AGENT = "SupernaturalMiniGPT-EduProject/1.0 (personal educational ML project)"
 
 LORE_CATEGORIES = [
+    "Category:Creatures & Spirits",
     "Category:Weapons & Mystical Artifacts",
-    "Category:Demons",
-    "Category:Angels",
-    "Category:Ghosts",
-    "Category:Vampires",
     "Category:Hunters",
+    "Category:Demons",
+    "Category:Demonology",
+    "Category:Angels",
+    "Category:Angel Lore",
+    "Category:Ghosts",
+    "Category:Symbols & Rituals",
+    "Category:Witches",
+    "Category:Deities",
+    "Category:Vampires",
+    "Category:Urban Legends & Folklore",
+    "Category:Spirituality",
     "Category:Supernatural Abilities",
+    "Category:Reapers",
+    "Category:Leviathan",
 ]
 
 SKIP_PREFIXES = ("Category:", "File:", "Template:", "User:", "Talk:", "Special:")
+META_SPLIT_RE = re.compile(
+    r"==\s*(See also|External links|References|Appearances|Quotes|Trivia|Gallery|Fandom|Episodes|Mentioned in)\s*==",
+    re.IGNORECASE,
+)
 
 
 def api_get(params: dict[str, str]) -> dict:
@@ -57,11 +72,17 @@ def list_category_pages(category: str) -> list[dict]:
             title = m.get("title", "")
             if not title or title.startswith(SKIP_PREFIXES) or "(transcript)" in title.lower():
                 continue
-            pages.append({"pageid": m["pageid"], "title": title, "category": category.replace("Category:", "")})
+            pages.append(
+                {
+                    "pageid": m["pageid"],
+                    "title": title,
+                    "category": category.replace("Category:", ""),
+                }
+            )
         cmcontinue = data.get("continue", {}).get("cmcontinue")
         if not cmcontinue:
             break
-        time.sleep(0.3)
+        time.sleep(0.25)
     return pages
 
 
@@ -87,10 +108,9 @@ def fetch_wikitext_batch(pageids: list[int]) -> dict[int, str]:
 
 
 def clean_wikitext(raw: str) -> str:
-    """Convert MediaWiki markup into clean readable lore prose."""
+    """Convert MediaWiki markup into clean, readable lore prose (preserving sections)."""
     if raw.lstrip().upper().startswith("#REDIRECT"):
         return ""
-    # Drop templates, refs, tables, categories, files
     text = re.sub(r"\{\{.*?\}\}", " ", raw, flags=re.DOTALL)
     text = re.sub(r"<ref[^>]*>.*?</ref>", " ", text, flags=re.DOTALL | re.IGNORECASE)
     text = re.sub(r"<[^>]+>", " ", text)
@@ -99,21 +119,22 @@ def clean_wikitext(raw: str) -> str:
     text = re.sub(r"\[https?://\S+\s+([^\]]+)\]", r"\1", text)
     text = re.sub(r"\[https?://\S+\]", " ", text)
     text = text.replace("'''", "").replace("''", "")
-    # Stop before See Also / External Links / References sections
-    text = re.split(r"==\s*(See also|External links|References|Appearances|Quotes|Trivia|Gallery)\s*==", text, flags=re.IGNORECASE)[0]
+    # Stop before meta-wiki sections
+    text = META_SPLIT_RE.split(text)[0]
+    # Clean markdown/wiki bullets and headers
     text = re.sub(r"==+\s*([^=]+?)\s*==+", r"\n\1: ", text)
+    text = re.sub(r"(?m)^\s*[*#;:]+\s*", "- ", text)
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\n{2,}", "\n", text)
     return text.strip()
 
 
-def chunk_article(title: str, category: str, text: str, max_chars: int = 550) -> list[dict]:
-    """Create 1-3 focused lore chunks per article (keeping total index super compact)."""
+def chunk_article(title: str, category: str, text: str, max_chars: int = 750) -> list[dict]:
+    """Create 1-3 focused lore chunks per article (up to ~2,250 chars covering overview, powers & weaknesses)."""
     if len(text) < 80:
         return []
-    # Keep first ~1,600 chars of each article (covers summary, powers, weaknesses, how to kill)
-    text = text[:1650]
-    paragraphs = [p.strip() for p in text.split("\n") if len(p.strip()) >= 25]
+    text = text[:2250]
+    paragraphs = [p.strip() for p in text.split("\n") if len(p.strip()) >= 20]
     chunks: list[dict] = []
     buf = ""
     for p in paragraphs:
@@ -129,7 +150,7 @@ def chunk_article(title: str, category: str, text: str, max_chars: int = 550) ->
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Fetch Supernatural Wiki lore for RAG.")
+    parser = argparse.ArgumentParser(description="Fetch comprehensive Supernatural Wiki lore for Hybrid RAG.")
     parser.add_argument("--out", type=Path, default=Path("hf_space/supernatural_lore.json"))
     args = parser.parse_args()
 
@@ -139,10 +160,10 @@ def main() -> None:
         print(f"  {cat}: {len(items)} pages")
         for it in items:
             unique_pages.setdefault(it["pageid"], it)
-        time.sleep(0.3)
+        time.sleep(0.25)
 
     all_pages = list(unique_pages.values())
-    print(f"Total unique lore pages: {len(all_pages)}")
+    print(f"Total unique lore pages across {len(LORE_CATEGORIES)} categories: {len(all_pages)}")
 
     chunks: list[dict] = []
     batch_size = 25
@@ -153,9 +174,9 @@ def main() -> None:
             cleaned = clean_wikitext(texts.get(p["pageid"], ""))
             chunks.extend(chunk_article(p["title"], p["category"], cleaned))
         done = min(i + batch_size, len(all_pages))
-        if done % 100 == 0 or done == len(all_pages):
+        if done % 150 == 0 or done == len(all_pages):
             print(f"Processed {done}/{len(all_pages)} lore pages ({len(chunks)} chunks)...")
-        time.sleep(0.4)
+        time.sleep(0.35)
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("w", encoding="utf-8") as f:

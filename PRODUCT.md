@@ -1,14 +1,13 @@
-# Product Brief — Supernatural Mini-GPT
+# Product Brief — The Winchester Grimoire & Haunted Hunter's Shrine
 
 ## Purpose
-An interactive fan-made AI character chat and lore archive for the TV series *Supernatural*, powered by a custom 4-bit QLoRA fine-tuned `Qwen2.5-3B-Instruct` model (trained on 327 episode transcripts / 55,595 dialogue lines) paired with a 480-article Super-wiki BM25 Lore RAG retriever running on a serverless Modal T4 GPU.
+An interactive indie-horror *Supernatural* character séance, hunter's leather journal, and 480-file occult bestiary powered by a custom 4-bit QLoRA fine-tuned `Qwen2.5-3B-Instruct` model (327 episode transcripts) and a BM25 Super-wiki Lore RAG engine.
 
 ## Audience & Usage Scene
-*Supernatural* fans, indie-web enthusiasts, and engineering recruiters exploring a portfolio showcase on desktop or mobile browsers. Visitors switch between five distinct characters (**Dean Winchester, Sam Winchester, Castiel, Crowley, Bobby Singer**), ask in-universe or lore questions, watch responses stream in real time, and inspect the retrieved hunter lore entries alongside the conversation.
+*Supernatural* fans, Neocities indie-web lovers, and engineering reviewers exploring a tactile, eerie multi-page hunter artifact.
 
 ## Pinned Visual World & Aesthetic Brief
-A handcrafted **1980s / Indie Neocities Shrine** fusing:
-- **John Winchester's Leather Hunter Journal** (`huntersjournal.neocities.org`, `waywardson.online`): torn-corner case-file cards, typewriter dispatches paired with handwritten character signatures, blood-crimson and roadhouse-amber accents, and pinned lore clippings.
-- **1998 Neocities Physical-Media Shrine** (`raccoon-city.neocities.org`, `southerngothics.neocities.org`): fixed-viewport 3-pane desktop artifact shell with independently scrolling inner panels, a spinning 1967 Impala cassette deck widget, and an 88x31 pixel badge footer strip.
-- **1980s Drafting Grid & VHS Graphic Design** (`mirror80.com`): ruled graph-paper outer canvas, 4-stripe diagonal VHS cassette ribbon header motif, crisp flat architectural dividers, 80s motel teal (`#2EA094`) secondary accents, and a 1-click theme switch between **Midnight Journal (Dark)** and **1983 Blueprint (Light)**.
-- Direct entry with no password splash gate.
+Pure **Indie Neocities Horror, Haunted Leather Journal & Tactile Physical Scrapbook** (zero modern SaaS, zero clean architectural/Mirror80 minimalism):
+- **John Winchester's Leather Journal & Torn Clippings (`huntersjournal.neocities.org`):** Warm dark walnut/leather desk backdrop, pitch-black translucent dossier cards (`1px solid #8B0000`) with folded corners and blurred crimson bloodstains, `#E6B422` amber typewriter logs contrasted with Dean's ballpoint-blue `'Caveat'` handwritten margin notes (`- DEAN`), and brass 3-ring binder yellowed newspaper clippings.
+- **Midnight Gothic Shrine (`waywardson.online`):** Full-moon dead-tree Winchester silhouette atmosphere, blood-crimson antique serif titles & giant crimson drop-caps, pentagram (`⛧` SVG) section markers, and hover grayscale/crimson awakening.
+- **Physical Scrapbook & Haunted Desktop (`raccoon-city.neocities.org`, `crybaby.moe`, `datoxicwaltz.neocities.org`, `horrorgifs`):** Oversized spinning classic-rock vinyl record peeking from behind the frame (`@keyframes spin`), multi-page vintage navigation (**I. Séance & Spirit Box Chat**, **II. John's Bestiary & 2-Page Open Parchment Grimoire**, **III. The Impala Trunk & Horror FX `control_panel.exe`**), SVG `<feTurbulence>` writhing cursed text, flickering candlelight vignette, drifting ash particles, live twitching **Analog EMF Meter**, and self-drawing chalk **Devil's Trap** sigils.
