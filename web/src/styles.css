@@ -436,6 +436,147 @@ body,
   display: block;
 }
 
+/* Realistic 1967 Impala Cassette Deck below Dean's EMF Meter */
+.impala-cassette-deck {
+  border-top: 1px dashed rgba(139, 0, 0, 0.55);
+  padding: 10px 4px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.deck-top-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: "VT323", monospace;
+  font-size: 0.94rem;
+  color: var(--amber-ink);
+}
+
+.deck-counter {
+  background: #050404;
+  color: #e6d4b1;
+  border: 1px inset #4a3a2c;
+  padding: 0 6px;
+  letter-spacing: 0.16em;
+  font-variant-numeric: tabular-nums;
+}
+
+.cassette-bay {
+  background: #070605;
+  border: 2px inset #382a20;
+  padding: 4px;
+}
+
+.cassette-realistic-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.cassette-hub {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.impala-cassette-deck.playing .cassette-hub {
+  animation: hubSpin 1.9s linear infinite;
+}
+
+@keyframes hubSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.deck-track-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: "Courier Prime", monospace;
+  font-size: 0.72rem;
+  color: var(--bone-text);
+}
+
+.deck-song-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.deck-vu-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.vu-bar {
+  width: 3px;
+  height: 3px;
+  background: #6b4c24;
+}
+
+.impala-cassette-deck.playing .vu-bar {
+  background: var(--amber-ink);
+  animation: vuBounce 0.45s ease-in-out infinite alternate;
+}
+.impala-cassette-deck.playing .vu-bar.b2 { animation-delay: 0.12s; }
+.impala-cassette-deck.playing .vu-bar.b3 { animation-delay: 0.24s; background: var(--blood-bright); }
+.impala-cassette-deck.playing .vu-bar.b4 { animation-delay: 0.34s; }
+
+@keyframes vuBounce {
+  from { height: 3px; }
+  to { height: 12px; }
+}
+
+.deck-controls-row {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr;
+  gap: 4px;
+}
+
+.mech-key {
+  font-family: "VT323", monospace;
+  font-size: 0.94rem;
+  letter-spacing: 0.05em;
+  background: linear-gradient(180deg, #2b231e 0%, #171210 100%);
+  color: var(--bone-text);
+  border: 2px outset #5c493a;
+  padding: 3px 4px;
+  cursor: pointer;
+}
+
+.mech-key:hover {
+  color: var(--amber-ink);
+  border-color: #8c6d4e;
+}
+
+.mech-key:active,
+.mech-key.engaged {
+  border-style: inset;
+  background: #3d0c0c;
+  color: #fff2d6;
+  border-color: var(--blood-bright);
+}
+
+.deck-vol-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "VT323", monospace;
+  font-size: 0.85rem;
+  color: var(--taupe-text);
+}
+
+.deck-vol-row input[type="range"] {
+  flex: 1;
+  accent-color: var(--amber-ink);
+  height: 4px;
+}
+
 .ritual-knobs {
   border-top: 1px dashed #4a2a1c;
   padding-top: 9px;

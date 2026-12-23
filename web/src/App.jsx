@@ -7,6 +7,7 @@ import {
   HorrorSvgFilters,
   MoonlitForestHeader,
 } from "./components/OccultArt";
+import { ImpalaCassetteDeck } from "./components/ImpalaCassetteDeck";
 import { GrimoireBook } from "./components/GrimoireBook";
 import { DossierWall } from "./components/DossierWall";
 
@@ -256,6 +257,8 @@ export default function App() {
                         spikeLevel={charCfg.emfSpike}
                         active={streaming || isPinnedHit}
                       />
+
+                      <ImpalaCassetteDeck />
                     </div>
                   </aside>
 
