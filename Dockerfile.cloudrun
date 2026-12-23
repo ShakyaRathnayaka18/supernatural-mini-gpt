@@ -15,6 +15,7 @@ ENV PORT="8080"
 RUN python -c "from huggingface_hub import hf_hub_download; hf_hub_download('Shakya18/supernatural-qwen25-3b-gguf', 'Qwen2.5-3B-Instruct.Q4_K_M.gguf')"
 
 COPY hf_space/app.py ./app.py
+COPY hf_space/ui.html ./ui.html
 COPY hf_space/lore_rag.py ./lore_rag.py
 COPY hf_space/supernatural_lore.json ./supernatural_lore.json
 

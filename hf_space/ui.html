@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="journal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WAYWARD // 83 — Supernatural Case Terminal &amp; Lore Shrine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=DotGothic16&family=Lato:ital,wght@0,300;0,400;0,700;1,400&family=PT+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root,
+    [data-theme="journal"] {
+      --bg-outer: #0d1110;
+      --grid-line: rgba(76, 195, 183, 0.075);
+      --grid-major: rgba(230, 180, 34, 0.08);
+      --shell-bg: #141918;
+      --shell-border: #8b0000;
+      --shell-border-inner: #2b3533;
+      --pane-bg: #101413;
+      --pane-header-bg: #19201f;
+      --card-bg: #181f1d;
+      --card-user-bg: #1d2624;
+      --card-hover: #202927;
+      --input-bg: #0c100f;
+      --rule: #283330;
+      --rule-accent: #7a1414;
+      --ink: #ede5d6;
+      --ink-secondary: #bfb29f;
+      --ink-muted: #988b79;
+      --amber: #e6b422;
+      --crimson: #c93b3b;
+      --crimson-deep: #8b0000;
+      --teal: #4cc3b7;
+      --teal-deep: #2ea094;
+      --bone: #dfd5c5;
+      --selection-bg: #8b0000;
+      --selection-ink: #f7f1e5;
+      --scroll-track: #0f1312;
+      --scroll-thumb: #3a4744;
+      --shadow-shell: 0 18px 44px rgba(0, 0, 0, 0.65);
+      --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.35);
+
+      /* Character signature accents (contrast-checked >= 4.5:1 on --card-bg) */
+      --char-dean: #6db8f2;
+      --char-sam: #7cc992;
+      --char-cas: #5fd4c8;
+      --char-crowley: #eb6a6a;
+      --char-bobby: #ebb93b;
+    }
+
+    [data-theme="blueprint"] {
+      --bg-outer: #dcd8ce;
+      --grid-line: rgba(30, 126, 116, 0.14);
+      --grid-major: rgba(139, 0, 0, 0.12);
+      --shell-bg: #faf7f0;
+      --shell-border: #2b2723;
+      --shell-border-inner: #cfc7b8;
+      --pane-bg: #f3efe6;
+      --pane-header-bg: #eae4d7;
+      --card-bg: #ffffff;
+      --card-user-bg: #ece7dc;
+      --card-hover: #f7f3ea;
+      --input-bg: #ffffff;
+      --rule: #d5cdbe;
+      --rule-accent: #8b0000;
+      --ink: #221f1c;
+      --ink-secondary: #4e463e;
+      --ink-muted: #665c52;
+      --amber: #8a5600;
+      --crimson: #8b0000;
+      --crimson-deep: #6e0000;
+      --teal: #18756c;
+      --teal-deep: #14635b;
+      --bone: #3b342d;
+      --selection-bg: #18756c;
+      --selection-ink: #ffffff;
+      --scroll-track: #eae4d7;
+      --scroll-thumb: #b4aa99;
+      --shadow-shell: 0 14px 34px rgba(34, 31, 28, 0.16);
+      --shadow-card: 0 2px 6px rgba(34, 31, 28, 0.07);
+
+      --char-dean: #155385;
+      --char-sam: #1f6838;
+      --char-cas: #126961;
+      --char-crowley: #8b0000;
+      --char-bobby: #7a4b00;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    ::selection {
+      background: var(--selection-bg);
+      color: var(--selection-ink);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: var(--bg-outer);
+      color: var(--ink);
+      font-family: "PT Sans", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      caret-color: var(--amber);
+      /* Mirror80 architectural drafting graph-paper backdrop */
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px);
+      background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+    }
+
+    /* Theme scrollbars */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+    }
+    *::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    *::-webkit-scrollbar-track {
+      background: var(--scroll-track);
+    }
+    *::-webkit-scrollbar-thumb {
+      background: var(--scroll-thumb);
+      border-radius: 2px;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--teal);
+      outline-offset: 2px;
+    }
+
+    a {
+      color: var(--teal);
+      text-underline-offset: 3px;
+      transition: color 0.18s ease;
+    }
+    a:hover {
+      color: var(--amber);
+    }
+
+    /* Fixed-viewport Neocities Shrine Shell */
+    .shrine-wrap {
+      max-width: 1340px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .shrine-shell {
+      flex: 1;
+      min-height: 0;
+      background: var(--shell-bg);
+      border: 3px double var(--shell-border);
+      outline: 1px solid var(--shell-border-inner);
+      box-shadow: var(--shadow-shell);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Mirror80-inspired Header with 4-stripe diagonal VHS cassette ribbon */
+    .shrine-header {
+      background: var(--pane-header-bg);
+      border-bottom: 2px solid var(--rule);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .vhs-ribbon {
+      width: 58px;
+      height: 36px;
+      flex-shrink: 0;
+    }
+
+    .brand-titles h1 {
+      margin: 0;
+      font-family: "Lato", sans-serif;
+      font-weight: 300;
+      font-size: 1.65rem;
+      letter-spacing: 0.06em;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+    .brand-titles h1 strong {
+      font-weight: 700;
+      color: var(--amber);
+    }
+    .brand-tagline {
+      margin: 2px 0 0;
+      font-family: "PT Sans", sans-serif;
+      font-style: italic;
+      font-size: 0.84rem;
+      color: var(--teal);
+      letter-spacing: 0.02em;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .telemetry-pill {
+      font-family: "DotGothic16", monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      background: var(--pane-bg);
+      border: 1px solid var(--rule);
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .led-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--teal);
+      display: inline-block;
+    }
+    .led-dot.busy {
+      background: var(--amber);
+      animation: pulseLed 0.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseLed {
+      from { opacity: 0.35; }
+      to { opacity: 1; }
+    }
+
+    .retro-btn {
+      font-family: "Courier Prime", monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      background: var(--card-bg);
+      color: var(--ink);
+      border: 1px solid var(--rule);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+    .retro-btn:hover:not(:disabled) {
+      background: var(--card-hover);
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+    .retro-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .retro-btn.primary {
+      background: var(--crimson-deep);
+      color: #f7f1e5;
+      border-color: var(--crimson);
+    }
+    .retro-btn.primary:hover:not(:disabled) {
+      background: #a51515;
+      border-color: #f0b938;
+      color: #ffffff;
+    }
+
+    /* 3-Pane Shrine Grid */
+    .shrine-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 285px minmax(0, 1fr) 315px;
+      background: var(--rule);
+      gap: 2px;
+    }
+
+    .pane {
+      background: var(--pane-bg);
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .pane-head {
+      background: var(--pane-header-bg);
+      border-bottom: 1px dashed var(--rule-accent);
+      padding: 8px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pane-head h2 {
+      margin: 0;
+      font-family: "Courier Prime", monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--amber);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .pane-head-meta {
+      font-family: "DotGothic16", monospace;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pane-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px;
+    }
+
+    /* LEFT PANE: Character Dossiers + Controls + Impala Cassette Deck */
+    .dossier-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .dossier-card {
+      width: 100%;
+      text-align: left;
+      background: var(--card-bg);
+      border: 1px solid var(--rule);
+      padding: 9px 11px;
+      cursor: pointer;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+    }
+    .dossier-card:hover {
+      background: var(--card-hover);
+      border-color: var(--ink-muted);
+      transform: translateX(2px);
+    }
+    .dossier-card.active {
+      border-color: var(--amber);
+      background: var(--card-hover);
+      box-shadow: inset 0 0 0 1px var(--amber);
+    }
+
+    .dossier-icon {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background: var(--pane-bg);
+      border: 1px solid var(--rule);
+      color: var(--amber);
+    }
+
+    .dossier-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .dossier-name {
+      font-family: "Lato", sans-serif;
+      font-weight: 700;
+      font-size: 0.93rem;
+      color: var(--ink);
+      display: block;
+      line-height: 1.2;
+    }
+    .dossier-role {
+      font-family: "Courier Prime", monospace;
+      font-size: 0.73rem;
+      color: var(--ink-secondary);
+      display: block;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tuning-box {
+      margin-top: 16px;
+      padding-top: 13px;
+      border-top: 2px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: "Courier Prime", monospace;
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--amber);
+      cursor: pointer;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--rule);
+      padding: 8px 10px;
+      cursor: pointer;
+      font-family: "Courier Prime", monospace;
+      font-size: 0.78rem;
+      color: var(--ink);
+    }
+    .toggle-row input {
+      accent-color: var(--teal);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* 1967 Impala Cassette Tape Widget (Raccoon-City physical-media tribute) */
+    .cassette-widget {
+      margin-top: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--rule);
+      padding: 10px;
+    }
+    .cassette-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .cassette-label {
+      font-family: "DotGothic16", monospace;
+      font-size: 0.74rem;
+      color: var(--amber);
+      letter-spacing: 0.04em;
+    }
+    .cassette-next {
+      background: none;
+      border: 1px dashed var(--rule);
+      color: var(--ink-secondary);
+      font-family: "Courier Prime", monospace;
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+    .cassette-next:hover {
+      color: var(--teal);
+      border-color: var(--teal);
+    }
+    .cassette-svg {
+      width: 100%;
+      height: 58px;
+      display: block;
+    }
+    .reel {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .cassette-widget.spinning .reel {
+      animation: reelSpin 2.2s linear infinite;
+    }
+    @keyframes reelSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .cassette-track {
+      margin-top: 6px;
+      font-family: "Courier Prime", monospace;
+      font-size: 0.7rem;
+      line-height: 1.32;
+      color: var(--ink-secondary);
+    }
+
+    /* CENTER PANE: Case File Chat Stream */
+    .chat-stream {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .welcome-dossier {
+      background: var(--card-bg);
+      border: 1px dashed var(--rule-accent);
+      padding: 15px 17px;
+      box-shadow: var(--shadow-card);
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+    }
+    .welcome-dossier h3 {
+      margin: 0 0 6px;
+      font-family: "Lato", sans-serif;
+      font-weight: 700;
+      font-size: 1.08rem;
+      color: var(--ink);
+    }
+    .welcome-dossier p {
+      margin: 0 0 12px;
+      color: var(--ink-secondary);
+      font-size: 0.91rem;
+      max-width: 68ch;
+    }
+
+    .prompt-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .prompt-chip {
+      font-family: "Courier Prime", monospace;
+      font-size: 0.79rem;
+      text-align: left;
+      background: var(--pane-bg);
+      color: var(--ink);
+      border: 1px solid var(--rule);
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .prompt-chip:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: var(--card-hover);
+    }
+
+    /* HuntersJournal Torn-Corner Case Cards */
+    .case-msg {
+      position: relative;
+      max-width: 72ch;
+      padding: 12px 16px;
+      border: 1px solid var(--rule);
+      box-shadow: var(--shadow-card);
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+      animation: cardArrive 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes cardArrive {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .case-msg::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 14px;
+      height: 14px;
+      background: linear-gradient(135deg, transparent 50%, var(--rule) 50%);
+      pointer-events: none;
+    }
+
+    .case-msg.user {
+      align-self: flex-end;
+      background: var(--card-user-bg);
+      border-color: var(--rule);
+      font-family: "Courier Prime", monospace;
+      font-size: 0.91rem;
+    }
+
+    .case-msg.assistant {
+      align-self: flex-start;
+      background: var(--card-bg);
+      border-color: var(--rule-accent);
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed var(--rule);
+      font-family: "Courier Prime", monospace;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .msg-sender {
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .msg-body {
+      color: var(--ink);
+      font-size: 0.96rem;
+      line-height: 1.56;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .msg-footer {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* HuntersJournal Handwritten Caveat Character Signature */
+    .hand-sig {
+      font-family: "Caveat", cursive;
+      font-size: 1.22rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .lore-cite-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .lore-badge {
+      font-family: "Courier Prime", monospace;
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      background: var(--pane-bg);
+      border: 1px solid var(--teal-deep);
+      color: var(--teal);
+      cursor: pointer;
+    }
+    .lore-badge:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    /* Composer Bar */
+    .composer-bar {
+      background: var(--pane-header-bg);
+      border-top: 2px solid var(--rule);
+      padding: 10px 14px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .composer-input {
+      flex: 1;
+      background: var(--input-bg);
+      color: var(--ink);
+      border: 1px solid var(--rule);
+      padding: 9px 12px;
+      font-family: "Courier Prime", monospace;
+      font-size: 0.9rem;
+    }
+    .composer-input::placeholder {
+      color: var(--ink-muted);
+    }
+    .composer-input:focus {
+      outline: none;
+      border-color: var(--amber);
+    }
+
+    /* RIGHT PANE: Pinned Hunter's Journal Lore Archive */
+    .lore-search-bar {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--rule);
+      background: var(--pane-bg);
+      display: flex;
+      gap: 6px;
+    }
+    .lore-search-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--input-bg);
+      color: var(--ink);
+      border: 1px solid var(--rule);
+      padding: 6px 9px;
+      font-family: "Courier Prime", monospace;
+      font-size: 0.78rem;
+    }
+    .lore-search-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .lore-clipping-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .lore-clipping {
+      background: var(--card-bg);
+      border: 1px solid var(--rule);
+      padding: 11px 13px;
+      box-shadow: var(--shadow-card);
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+    }
+    .lore-clipping.pinned {
+      border-color: var(--teal-deep);
+    }
+    .clipping-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px dashed var(--rule-accent);
+      padding-bottom: 5px;
+      margin-bottom: 7px;
+    }
+    .clipping-title {
+      margin: 0;
+      font-family: "Lato", sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--amber);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .clipping-cat {
+      font-family: "DotGothic16", monospace;
+      font-size: 0.68rem;
+      color: var(--teal);
+      white-space: nowrap;
+    }
+    .clipping-body {
+      margin: 0;
+      font-size: 0.84rem;
+      line-height: 1.52;
+      color: var(--ink-secondary);
+      max-height: 210px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .clipping-ask-btn {
+      margin-top: 8px;
+      background: none;
+      border: 1px dashed var(--rule);
+      color: var(--teal);
+      font-family: "Courier Prime", monospace;
+      font-size: 0.73rem;
+      padding: 3px 8px;
+      cursor: pointer;
+    }
+    .clipping-ask-btn:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    /* BOTTOM NEOCITIES 88x31 STAMP & HIT COUNTER BAR */
+    .shrine-footer {
+      background: var(--pane-header-bg);
+      border-top: 2px solid var(--rule);
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Classic Neocities 88x31 Pixel Micro-Badges */
+    .neo-badge {
+      width: 92px;
+      height: 26px;
+      border: 1px solid var(--rule);
+      background: var(--pane-bg);
+      font-family: "DotGothic16", monospace;
+      font-size: 0.66rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: var(--ink-secondary);
+      letter-spacing: 0.03em;
+      padding: 0 4px;
+      white-space: nowrap;
+    }
+    .neo-badge.accent-red {
+      border-color: var(--crimson-deep);
+      color: var(--crimson);
+    }
+    .neo-badge.accent-amber {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+    .neo-badge.accent-teal {
+      border-color: var(--teal-deep);
+      color: var(--teal);
+    }
+    a.neo-badge:hover {
+      background: var(--card-hover);
+      color: var(--ink);
+    }
+
+    .hit-counter {
+      font-family: "DotGothic16", monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .counter-digits {
+      background: #070908;
+      color: #4cc3b7;
+      border: 1px solid var(--rule);
+      padding: 2px 7px;
+      letter-spacing: 0.14em;
+    }
+
+    .svg-ico {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Responsive Mobile & Tablet Layout */
+    @media (max-width: 1024px) {
+      .shrine-wrap {
+        height: auto;
+        min-height: 100dvh;
+        padding: 6px;
+      }
+      .shrine-shell {
+        overflow: visible;
+      }
+      .shrine-grid {
+        grid-template-columns: 1fr;
+      }
+      .chat-stream {
+        min-height: 440px;
+        max-height: 62dvh;
+      }
+      .dossier-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shrine-wrap">
+    <div class="shrine-shell">
+      <!-- HEADER: Mirror80 4-Stripe VHS Ribbon + Title + Theme Toggle -->
+      <header class="shrine-header">
+        <div class="brand-cluster">
+          <svg class="vhs-ribbon" viewBox="0 0 64 40" aria-hidden="true">
+            <polygon points="14,38 28,2 36,2 22,38" fill="#8B0000" />
+            <polygon points="24,38 38,2 46,2 32,38" fill="#E6B422" />
+            <polygon points="34,38 48,2 56,2 42,38" fill="#2EA094" />
+            <polygon points="44,38 58,2 63,2 49,38" fill="#C9BFA9" />
+          </svg>
+          <div class="brand-titles">
+            <h1>WAYWARD <strong>// 83</strong></h1>
+            <p class="brand-tagline">Winchester Case Terminal &amp; Super-wiki Lore Shrine</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <div class="telemetry-pill" id="gpu-pill" title="Modal Tesla T4 GPU Inference">
+            <span class="led-dot" id="gpu-led"></span>
+            <span id="telemetry-text">T4 GPU READY</span>
+          </div>
+          <button type="button" class="retro-btn" id="theme-btn" title="Switch between Midnight Journal and 1983 Mirror80 Blueprint">
+            <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+            </svg>
+            <span id="theme-label">1983 Blueprint</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 3-PANE SHRINE -->
+      <div class="shrine-grid">
+        <!-- LEFT PANE: Character Dossiers & Impala Tape Deck -->
+        <aside class="pane" aria-label="Hunter Dossiers and Controls">
+          <div class="pane-head">
+            <h2>
+              <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="16" rx="1"></rect>
+                <circle cx="9" cy="10" r="2.5"></circle>
+                <path d="M14 9h4M14 13h4M6 16c.8-1.6 2-2.3 3-2.3s2.2.7 3 2.3"></path>
+              </svg>
+              Hunter Dossiers
+            </h2>
+            <span class="pane-head-meta">5 ACTIVE</span>
+          </div>
+
+          <div class="pane-scroll">
+            <div class="dossier-list" id="dossier-list"></div>
+
+            <div class="tuning-box">
+              <div class="control-row">
+                <div class="control-label">
+                  <label for="temp-range">Signal Creativity</label>
+                  <span id="temp-val">0.65</span>
+                </div>
+                <input id="temp-range" type="range" min="0.20" max="1.00" step="0.05" value="0.65" />
+              </div>
+
+              <label class="toggle-row" for="lore-check">
+                <span>Hunter's Journal RAG</span>
+                <input id="lore-check" type="checkbox" checked />
+              </label>
+            </div>
+
+            <!-- 1967 Impala Cassette Tape Deck -->
+            <div class="cassette-widget" id="cassette-widget">
+              <div class="cassette-top">
+                <span class="cassette-label">IMPALA TAPE DECK</span>
+                <button type="button" class="cassette-next" id="next-tape-btn">FLIP TAPE</button>
+              </div>
+              <svg class="cassette-svg" viewBox="0 0 220 66" aria-hidden="true">
+                <rect x="3" y="3" width="214" height="60" rx="4" fill="none" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5" />
+                <rect x="14" y="10" width="192" height="36" rx="2" fill="none" stroke="#8B0000" stroke-width="1.2" />
+                <line x1="14" y1="18" x2="206" y2="18" stroke="#E6B422" stroke-width="2" />
+                <rect x="44" y="21" width="132" height="20" rx="10" fill="none" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.2" />
+                <g class="reel">
+                  <circle cx="68" cy="31" r="7.5" fill="none" stroke="#E6B422" stroke-width="1.6" />
+                  <line x1="68" y1="23.5" x2="68" y2="27" stroke="#E6B422" stroke-width="1.5" />
+                  <line x1="61.5" y1="35" x2="64.5" y2="33" stroke="#E6B422" stroke-width="1.5" />
+                  <line x1="74.5" y1="35" x2="71.5" y2="33" stroke="#E6B422" stroke-width="1.5" />
+                </g>
+                <g class="reel">
+                  <circle cx="152" cy="31" r="7.5" fill="none" stroke="#E6B422" stroke-width="1.6" />
+                  <line x1="152" y1="23.5" x2="152" y2="27" stroke="#E6B422" stroke-width="1.5" />
+                  <line x1="145.5" y1="35" x2="148.5" y2="33" stroke="#E6B422" stroke-width="1.5" />
+                  <line x1="158.5" y1="35" x2="155.5" y2="33" stroke="#E6B422" stroke-width="1.5" />
+                </g>
+                <polygon points="34,63 44,50 176,50 186,63" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.2" />
+              </svg>
+              <div class="cassette-track" id="tape-track">SIDE A: Kansas — Carry On Wayward Son</div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- CENTER PANE: Case File Dispatch Log -->
+        <main class="pane" aria-label="Case Log Conversation">
+          <div class="pane-head">
+            <h2>
+              <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="8" y1="13" x2="16" y2="13"></line>
+                <line x1="8" y1="17" x2="13" y2="17"></line>
+              </svg>
+              <span id="active-case-title">CASE LOG // DEAN WINCHESTER</span>
+            </h2>
+            <button type="button" class="retro-btn" id="clear-btn">Clear Log</button>
+          </div>
+
+          <div class="chat-stream" id="chat-stream"></div>
+
+          <form class="composer-bar" id="chat-form">
+            <input
+              id="chat-input"
+              class="composer-input"
+              type="text"
+              autocomplete="off"
+              placeholder="Write a dispatch to Dean Winchester..."
+            />
+            <button type="submit" class="retro-btn primary" id="send-btn">Transmit</button>
+          </form>
+        </main>
+
+        <!-- RIGHT PANE: Pinned Hunter's Journal Lore Board -->
+        <aside class="pane" aria-label="John Winchester Hunter's Journal Lore">
+          <div class="pane-head">
+            <h2>
+              <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              </svg>
+              Hunter's Journal
+            </h2>
+            <span class="pane-head-meta" id="lore-count-meta">480 FILES</span>
+          </div>
+
+          <form class="lore-search-bar" id="lore-search-form">
+            <input
+              id="lore-search-input"
+              class="lore-search-input"
+              type="text"
+              placeholder="Search 480 lore files..."
+            />
+            <button type="submit" class="retro-btn">Lookup</button>
+          </form>
+
+          <div class="pane-scroll">
+            <div class="lore-clipping-list" id="lore-list"></div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- FOOTER: Classic Neocities 88x31 Pixel Badges & Counter -->
+      <footer class="shrine-footer">
+        <div class="badge-strip">
+          <span class="neo-badge accent-amber">QWEN2.5-3B</span>
+          <span class="neo-badge accent-red">4-BIT QLORA</span>
+          <span class="neo-badge accent-teal">480 WIKI LORE</span>
+          <span class="neo-badge">67 IMPALA</span>
+          <a class="neo-badge accent-teal" href="https://github.com/ShakyaRathnayaka18/supernatural-mini-gpt" target="_blank" rel="noopener">GITHUB REPO</a>
+          <a class="neo-badge accent-amber" href="https://huggingface.co/Shakya18/supernatural-qwen25-3b-gguf" target="_blank" rel="noopener">HF GGUF MODEL</a>
+        </div>
+
+        <div class="hit-counter">
+          <span>LAWRENCE, KS // EST.</span>
+          <span class="counter-digits">001983</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    const CHARACTERS = {
+      "Dean Winchester": {
+        role: "Hunter • '67 Chevy Impala",
+        colorVar: "var(--char-dean)",
+        sig: "— Dean",
+        bio: "Sarcastic, classic-rock-obsessed hunter. Ask him about monsters, weapons, the Impala, Led Zeppelin, or hunting cases.",
+        prompts: [
+          "Dean, what can the Colt kill?",
+          "What do you think about classic rock music?",
+          "Sam says the motel is haunted and we're out of salt.",
+        ],
+        svg: `<svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M4.5 16l6-3M19.5 16l-6-3"/></svg>`,
+      },
+      "Sam Winchester": {
+        role: "Researcher • Men of Letters",
+        colorVar: "var(--char-sam)",
+        sig: "— Sam",
+        bio: "Thoughtful lore researcher who digs into demonology, cursed artifacts, and smarter ways to save people.",
+        prompts: [
+          "Sam, tell me about the First Blade.",
+          "Dean wants to kick the door in without checking the lore.",
+          "What do we know about Ruby's demon-killing knife?",
+        ],
+        svg: `<svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>`,
+      },
+      "Castiel": {
+        role: "Angel of the Lord • Garrison",
+        colorVar: "var(--char-cas)",
+        sig: "— Castiel",
+        bio: "Deadpan, literal warrior angel fiercely loyal to the Winchesters and perpetually puzzled by human idioms.",
+        prompts: [
+          "Cas, tell me about the Angel Blade.",
+          "Hey Cas, do you know what Netflix and chill means?",
+          "Why were you standing in my motel room at 3 AM?",
+        ],
+        svg: `<svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5"/><path d="M5 12c-2-4 1-8 7-7-3 3-3 6 0 9-4 0-6 0-7-2z"/><path d="M19 12c2-4-1-8-7-7 3 3 3 6 0 9 4 0 6 0 7-2z"/></svg>`,
+      },
+      "Crowley": {
+        role: "King of Hell • Crossroads",
+        colorVar: "var(--char-crowley)",
+        sig: "— Crowley",
+        bio: "Razor-sharp, theatrical King of Hell who calls Sam 'Moose' and Dean 'Squirrel' and treats every crisis like a contract.",
+        prompts: [
+          "Crowley, who was Azazel?",
+          "We need a favor from Hell, Crowley. No double-crossing.",
+          "Tell me how crossroads demon deals work.",
+        ],
+        svg: `<svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18h18l-2-11-5 4-2-6-2 6-5-4z"/></svg>`,
+      },
+      "Bobby Singer": {
+        role: "Veteran Hunter • Sioux Falls",
+        colorVar: "var(--char-bobby)",
+        sig: "— Bobby",
+        bio: "Gruff, encyclopedic veteran hunter who has a bunker full of occult books and zero patience for idjits.",
+        prompts: [
+          "Bobby, how do we kill a Vampire?",
+          "Hey Bobby, we accidentally let a demon out of the devil's trap.",
+          "What do your books say about Dead Man's Blood?",
+        ],
+        svg: `<svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+      },
+    };
+
+    const TAPES = [
+      "SIDE A: Kansas — Carry On Wayward Son",
+      "SIDE B: AC/DC — Back in Black",
+      "SIDE A: Led Zeppelin — Ramble On",
+      "SIDE B: Blue Öyster Cult — (Don't Fear) The Reaper",
+      "SIDE A: Bad Company — Bad Company",
+    ];
+
+    let activeChar = "Dean Winchester";
+    let history = [];
+    let streaming = false;
+    let tapeIdx = 0;
+
+    const dossierListEl = document.getElementById("dossier-list");
+    const chatStreamEl = document.getElementById("chat-stream");
+    const chatFormEl = document.getElementById("chat-form");
+    const chatInputEl = document.getElementById("chat-input");
+    const sendBtnEl = document.getElementById("send-btn");
+    const clearBtnEl = document.getElementById("clear-btn");
+    const activeCaseTitleEl = document.getElementById("active-case-title");
+    const tempRangeEl = document.getElementById("temp-range");
+    const tempValEl = document.getElementById("temp-val");
+    const loreCheckEl = document.getElementById("lore-check");
+    const loreListEl = document.getElementById("lore-list");
+    const loreCountMetaEl = document.getElementById("lore-count-meta");
+    const loreSearchFormEl = document.getElementById("lore-search-form");
+    const loreSearchInputEl = document.getElementById("lore-search-input");
+    const gpuLedEl = document.getElementById("gpu-led");
+    const telemetryTextEl = document.getElementById("telemetry-text");
+    const cassetteWidgetEl = document.getElementById("cassette-widget");
+    const nextTapeBtnEl = document.getElementById("next-tape-btn");
+    const tapeTrackEl = document.getElementById("tape-track");
+    const themeBtnEl = document.getElementById("theme-btn");
+    const themeLabelEl = document.getElementById("theme-label");
+
+    function renderDossiers() {
+      dossierListEl.innerHTML = "";
+      for (const [name, cfg] of Object.entries(CHARACTERS)) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "dossier-card" + (name === activeChar ? " active" : "");
+        btn.innerHTML = `
+          <div class="dossier-icon" style="color:${cfg.colorVar}">${cfg.svg}</div>
+          <div class="dossier-info">
+            <span class="dossier-name">${name}</span>
+            <span class="dossier-role">${cfg.role}</span>
+          </div>
+        `;
+        btn.addEventListener("click", () => {
+          if (streaming || activeChar === name) return;
+          activeChar = name;
+          history = [];
+          activeCaseTitleEl.textContent = `CASE LOG // ${name.toUpperCase()}`;
+          chatInputEl.placeholder = `Write a dispatch to ${name}...`;
+          renderDossiers();
+          renderWelcome();
+          updateLoreAskButtons();
+        });
+        dossierListEl.appendChild(btn);
+      }
+    }
+
+    function renderWelcome() {
+      chatStreamEl.innerHTML = "";
+      const cfg = CHARACTERS[activeChar];
+      const box = document.createElement("div");
+      box.className = "welcome-dossier";
+      box.innerHTML = `
+        <h3>Active Channel: ${activeChar}</h3>
+        <p>${cfg.bio}</p>
+        <div class="prompt-chips"></div>
+      `;
+      const chipsWrap = box.querySelector(".prompt-chips");
+      for (const p of cfg.prompts) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "prompt-chip";
+        chip.textContent = p;
+        chip.addEventListener("click", () => {
+          if (streaming) return;
+          submitMessage(p);
+        });
+        chipsWrap.appendChild(chip);
+      }
+      chatStreamEl.appendChild(box);
+    }
+
+    function renderLoreCards(items, pinned = false) {
+      loreListEl.innerHTML = "";
+      if (!items || items.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "lore-clipping";
+        empty.innerHTML = `
+          <div class="clipping-top">
+            <h3 class="clipping-title">No Matching Entry</h3>
+            <span class="clipping-cat">ARCHIVE</span>
+          </div>
+          <p class="clipping-body">Try searching for a specific weapon, demon, angel, or hunter (for example: The Colt, First Blade, Azazel, Dead Man's Blood, Castiel).</p>
+        `;
+        loreListEl.appendChild(empty);
+        return;
+      }
+
+      loreCountMetaEl.textContent = pinned ? `${items.length} PINNED` : `${items.length} FOUND`;
+      for (const item of items) {
+        const card = document.createElement("article");
+        card.className = "lore-clipping" + (pinned ? " pinned" : "");
+        card.innerHTML = `
+          <div class="clipping-top">
+            <h3 class="clipping-title">
+              <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 16.8 5.5 21 7.5 14 2 9 9 9"/></svg>
+              <span></span>
+            </h3>
+            <span class="clipping-cat"></span>
+          </div>
+          <p class="clipping-body"></p>
+          <button type="button" class="clipping-ask-btn"></button>
+        `;
+        card.querySelector(".clipping-title span").textContent = item.title;
+        card.querySelector(".clipping-cat").textContent = item.category;
+        card.querySelector(".clipping-body").textContent = item.text;
+        const askBtn = card.querySelector(".clipping-ask-btn");
+        askBtn.dataset.loreTitle = item.title;
+        askBtn.textContent = `Ask ${activeChar.split(" ")[0]} about ${item.title}`;
+        askBtn.addEventListener("click", () => {
+          if (streaming) return;
+          submitMessage(`Tell me everything you know about ${item.title}.`);
+        });
+        loreListEl.appendChild(card);
+      }
+    }
+
+    function updateLoreAskButtons() {
+      const firstName = activeChar.split(" ")[0];
+      loreListEl.querySelectorAll(".clipping-ask-btn").forEach((btn) => {
+        const title = btn.dataset.loreTitle;
+        if (title) btn.textContent = `Ask ${firstName} about ${title}`;
+      });
+    }
+
+    async function fetchLore(query = "", pinned = false) {
+      try {
+        const res = await fetch(`/api/lore?q=${encodeURIComponent(query)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        renderLoreCards(data.items || [], pinned);
+      } catch (err) {
+        console.error("Lore lookup failed:", err);
+      }
+    }
+
+    function nowStamp() {
+      const d = new Date();
+      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function createMessageCard(role, senderLabel, initialText) {
+      const cfg = CHARACTERS[activeChar];
+      const card = document.createElement("article");
+      card.className = `case-msg ${role}`;
+      card.innerHTML = `
+        <div class="msg-meta">
+          <span class="msg-sender">${senderLabel}</span>
+          <span class="msg-time">${nowStamp()}</span>
+        </div>
+        <div class="msg-body"></div>
+        ${
+          role === "assistant"
+            ? `<div class="msg-footer">
+                 <div class="lore-cite-badges"></div>
+                 <span class="hand-sig" style="color:${cfg.colorVar}">${cfg.sig}</span>
+               </div>`
+            : ""
+        }
+      `;
+      card.querySelector(".msg-body").textContent = initialText;
+      chatStreamEl.appendChild(card);
+      chatStreamEl.scrollTop = chatStreamEl.scrollHeight;
+      return card;
+    }
+
+    async function submitMessage(rawText) {
+      const text = rawText.trim();
+      if (!text || streaming) return;
+
+      streaming = true;
+      chatInputEl.value = "";
+      chatInputEl.disabled = true;
+      sendBtnEl.disabled = true;
+      gpuLedEl.classList.add("busy");
+      cassetteWidgetEl.classList.add("spinning");
+      telemetryTextEl.textContent = "TRANSMITTING...";
+
+      createMessageCard("user", "DISPATCH // HUNTER", text);
+      const botCard = createMessageCard("assistant", `FILE // ${activeChar}`, "...");
+      const botBody = botCard.querySelector(".msg-body");
+      const badgeWrap = botCard.querySelector(".lore-cite-badges");
+
+      const payload = {
+        message: text,
+        character: activeChar,
+        history: history.slice(-6),
+        temperature: parseFloat(tempRangeEl.value),
+        use_lore: loreCheckEl.checked,
+      };
+
+      let replyText = "";
+      try {
+        const resp = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        if (!resp.ok || !resp.body) {
+          throw new Error(`Server returned HTTP ${resp.status}`);
+        }
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const events = buffer.split("\n\n");
+          buffer = events.pop() || "";
+
+          for (const evt of events) {
+            const line = evt.trim();
+            if (!line.startsWith("data:")) continue;
+            const jsonStr = line.slice(5).trim();
+            if (!jsonStr) continue;
+            const msg = JSON.parse(jsonStr);
+
+            if (msg.type === "lore" && msg.items && msg.items.length > 0) {
+              renderLoreCards(msg.items, true);
+              badgeWrap.innerHTML = "";
+              for (const item of msg.items) {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "lore-badge";
+                b.textContent = `Lore: ${item.title}`;
+                b.addEventListener("click", () => fetchLore(item.title, true));
+                badgeWrap.appendChild(b);
+              }
+            } else if (msg.type === "token") {
+              replyText += msg.delta;
+              botBody.textContent = replyText;
+              chatStreamEl.scrollTop = chatStreamEl.scrollHeight;
+            } else if (msg.type === "done") {
+              telemetryTextEl.textContent = `T4 GPU • ${msg.tok_per_sec} TOK/S`;
+            }
+          }
+        }
+
+        history.push({ role: "user", content: text });
+        history.push({ role: "assistant", content: replyText.trim() });
+      } catch (err) {
+        botBody.textContent = `[Signal interrupted: ${err.message}. Wait a moment and retry.]`;
+        telemetryTextEl.textContent = "SIGNAL ERROR";
+      } finally {
+        streaming = false;
+        gpuLedEl.classList.remove("busy");
+        cassetteWidgetEl.classList.remove("spinning");
+        chatInputEl.disabled = false;
+        sendBtnEl.disabled = false;
+        chatInputEl.focus();
+      }
+    }
+
+    chatFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitMessage(chatInputEl.value);
+    });
+
+    clearBtnEl.addEventListener("click", () => {
+      if (streaming) return;
+      history = [];
+      renderWelcome();
+    });
+
+    tempRangeEl.addEventListener("input", () => {
+      tempValEl.textContent = Number(tempRangeEl.value).toFixed(2);
+    });
+
+    loreSearchFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      fetchLore(loreSearchInputEl.value.trim(), false);
+    });
+
+    nextTapeBtnEl.addEventListener("click", () => {
+      tapeIdx = (tapeIdx + 1) % TAPES.length;
+      tapeTrackEl.textContent = TAPES[tapeIdx];
+      cassetteWidgetEl.classList.add("spinning");
+      setTimeout(() => {
+        if (!streaming) cassetteWidgetEl.classList.remove("spinning");
+      }, 900);
+    });
+
+    themeBtnEl.addEventListener("click", () => {
+      const root = document.documentElement;
+      const next = root.getAttribute("data-theme") === "journal" ? "blueprint" : "journal";
+      root.setAttribute("data-theme", next);
+      themeLabelEl.textContent = next === "journal" ? "1983 Blueprint" : "Midnight Journal";
+      try {
+        localStorage.setItem("spn-theme", next);
+      } catch (_) {}
+    });
+
+    // Restore theme preference & initialize UI
+    try {
+      const saved = localStorage.getItem("spn-theme");
+      if (saved === "blueprint" || saved === "journal") {
+        document.documentElement.setAttribute("data-theme", saved);
+        themeLabelEl.textContent = saved === "journal" ? "1983 Blueprint" : "Midnight Journal";
+      }
+    } catch (_) {}
+
+    renderDossiers();
+    renderWelcome();
+    fetchLore("", false);
+  </script>
+</body>
+</html>

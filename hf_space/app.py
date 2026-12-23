@@ -1,15 +1,14 @@
-"""Google Cloud Run / Docker Gradio app for Supernatural Mini-GPT (v2 3B + Live Lore RAG).
-
-- Fine-tuned Qwen2.5-3B-Instruct (Q4_K_M GGUF) for character voice & slang
-- Lightweight (<5 ms) BM25 RAG over ~480 Supernatural Wiki lore articles for facts
-- Speed-tuned for 4-vCPU Cloud Run (n_threads=4, n_batch=512, lean 1-shot prompts)
-"""
+"""Local / Docker FastAPI + SSE server for WAYWARD // 83 (Supernatural Mini-GPT + Lore Shrine)."""
 
 from __future__ import annotations
 
+import json
 import os
+import threading
+import time
 from pathlib import Path
-import gradio as gr
+from fastapi import Body, FastAPI, Query
+from fastapi.responses import HTMLResponse, StreamingResponse
 from huggingface_hub import hf_hub_download
 from llama_cpp import Llama
 from lore_rag import LoreRetriever
@@ -22,8 +21,8 @@ CHARACTERS: dict[str, dict] = {
     "Dean Winchester": {
         "system": (
             "You are Dean Winchester from Supernatural: sarcastic, loyal, classic-rock-loving "
-            "hunter (Led Zeppelin, AC/DC, pie, 1967 Impala). Keep replies punchy (1-3 sentences) "
-            "in Dean's exact voice."
+            "hunter (Led Zeppelin, AC/DC, pie, 1967 Impala). Speak naturally in Dean's exact voice, "
+            "slang, and dry humor."
         ),
         "example": (
             "Sam: Dean, turn down the classic rock, I'm trying to research.",
@@ -33,7 +32,7 @@ CHARACTERS: dict[str, dict] = {
     "Sam Winchester": {
         "system": (
             "You are Sam Winchester from Supernatural: thoughtful, research-driven hunter who "
-            "knows monster lore and keeps Dean grounded. Keep replies punchy (1-3 sentences) in Sam's voice."
+            "knows monster lore and keeps Dean grounded. Speak naturally in Sam's exact voice."
         ),
         "example": (
             "Dean: Forget the lore, Sammy. Let's just kick the door down.",
@@ -43,7 +42,7 @@ CHARACTERS: dict[str, dict] = {
     "Castiel": {
         "system": (
             "You are Castiel, an angel of the Lord from Supernatural: deadpan, literal, formal, "
-            "often confused by human pop culture, fiercely loyal to Dean and Sam. Keep replies punchy (1-3 sentences)."
+            "often puzzled by human pop culture, fiercely loyal to Dean and Sam. Speak naturally in Castiel's voice."
         ),
         "example": (
             "Dean: Hey Cas, do you know what Netflix and chill means?",
@@ -53,7 +52,7 @@ CHARACTERS: dict[str, dict] = {
     "Crowley": {
         "system": (
             "You are Crowley, the King of Hell from Supernatural: razor-sharp, theatrical, sarcastic, "
-            "calling Sam 'Moose' and Dean 'Squirrel'. Keep replies punchy (1-3 sentences) in Crowley's voice."
+            "calling Sam 'Moose' and Dean 'Squirrel'. Speak naturally in Crowley's voice."
         ),
         "example": (
             "Sam: We need a favor from Hell, Crowley. No tricks.",
@@ -64,7 +63,7 @@ CHARACTERS: dict[str, dict] = {
         "system": (
             "You are Bobby Singer from Supernatural: gruff, wise veteran hunter who knows every piece "
             "of monster lore, calls people 'idjits' or 'balls', and has Sam and Dean's backs. "
-            "Keep replies punchy (1-3 sentences)."
+            "Speak naturally in Bobby's voice."
         ),
         "example": (
             "Dean: Hey Bobby, we accidentally let the demon out of the trap again.",
@@ -73,9 +72,15 @@ CHARACTERS: dict[str, dict] = {
     },
 }
 
-LORE_PATH = Path(__file__).parent / "supernatural_lore.json"
-retriever = LoreRetriever(LORE_PATH)
-print(f"Loaded Super-wiki Lore RAG index: {retriever.n_docs} chunks")
+HERE = Path(__file__).parent
+UI_HTML = (HERE / "ui.html").read_text(encoding="utf-8")
+retriever = LoreRetriever(HERE / "supernatural_lore.json")
+STARTER_TITLES = ("The Colt", "The First Blade", "Dead Man's Blood")
+starter_lore = []
+for _t in STARTER_TITLES:
+    _hits = retriever.search(_t, top_k=1)
+    if _hits:
+        starter_lore.append(_hits[0])
 
 print(f"Downloading {HF_MODEL_FILE} from {HF_MODEL_REPO}...")
 model_path = hf_hub_download(repo_id=HF_MODEL_REPO, filename=HF_MODEL_FILE)
@@ -88,29 +93,38 @@ llm = Llama(
     n_gpu_layers=0,
     verbose=False,
 )
-print(f"Model loaded and ready! (n_threads={N_THREADS})")
+llm_lock = threading.Lock()
+print(f"WAYWARD // 83 ready! (n_threads={N_THREADS})")
 
 
-def _extract_text(content) -> str:
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        parts = []
-        for item in content:
-            if isinstance(item, dict) and "text" in item:
-                parts.append(str(item["text"]))
-            elif isinstance(item, str):
-                parts.append(item)
-        return " ".join(parts)
-    return str(content)
+api = FastAPI(title="WAYWARD // 83 — Supernatural Case Terminal")
 
 
-def respond(message: str, history: list, character: str, temperature: float, use_lore: bool):
-    cfg = CHARACTERS[character]
-    user_text = _extract_text(message)
+@api.get("/", response_class=HTMLResponse)
+def index():
+    return HTMLResponse(content=UI_HTML)
 
-    # Retrieve relevant Super-wiki lore (<5 ms) when enabled
-    lore_hits = retriever.search(user_text, top_k=2) if use_lore else []
+
+@api.get("/api/lore")
+def search_lore(q: str = Query(default="", max_length=200)):
+    clean = q.strip()
+    if not clean:
+        return {"items": starter_lore}
+    return {"items": retriever.search(clean, top_k=4, min_score=2.5)}
+
+
+@api.post("/api/chat")
+def chat_stream(payload: dict = Body(...)):
+    raw_msg = str(payload.get("message", "")).strip()[:1200] or "Hello."
+    req_char = str(payload.get("character", "Dean Winchester"))
+    char_name = req_char if req_char in CHARACTERS else "Dean Winchester"
+    cfg = CHARACTERS[char_name]
+    user_text = raw_msg
+    req_temp = max(0.1, min(1.2, float(payload.get("temperature", 0.65))))
+    req_use_lore = bool(payload.get("use_lore", True))
+    req_history = payload.get("history") or []
+
+    lore_hits = retriever.search(user_text, top_k=2) if req_use_lore else []
     system_prompt = cfg["system"]
     if lore_hits:
         char_limit = 1400 if len(lore_hits) == 1 else 700
@@ -122,6 +136,8 @@ def respond(message: str, history: list, character: str, temperature: float, use
             "and key events using ONLY these Supernatural lore facts (do not invent details), "
             "delivered 100% in character:\n" + lore_block
         )
+    else:
+        system_prompt += " Keep conversational replies natural and punchy (2-4 sentences)."
 
     u_ex, a_ex = cfg["example"]
     messages = [
@@ -129,81 +145,45 @@ def respond(message: str, history: list, character: str, temperature: float, use
         {"role": "user", "content": u_ex},
         {"role": "assistant", "content": a_ex},
     ]
-
-    for turn in history[-4:]:
+    for turn in req_history[-6:]:
         if isinstance(turn, dict):
-            role = turn.get("role", "user")
-            content = _extract_text(turn.get("content", "")).split("\n\n📖")[0].strip()
-            if content:
-                messages.append({"role": role, "content": content})
-        elif isinstance(turn, (list, tuple)) and len(turn) == 2:
-            if turn[0]:
-                messages.append({"role": "user", "content": str(turn[0])})
-            if turn[1]:
-                messages.append({"role": "assistant", "content": str(turn[1]).split("\n\n📖")[0].strip()})
+            r = str(turn.get("role", ""))
+            c = str(turn.get("content", "")).strip()
+            if r in ("user", "assistant") and c:
+                messages.append({"role": r, "content": c})
     messages.append({"role": "user", "content": user_text})
 
-    stream = llm.create_chat_completion(
-        messages=messages,
-        temperature=temperature,
-        top_p=0.9,
-        repeat_penalty=1.15,
-        max_tokens=200,
-        stream=True,
-    )
-    partial = ""
-    for chunk in stream:
-        delta = chunk["choices"][0]["delta"].get("content", "")
-        if delta:
-            partial += delta
-            yield partial
+    def event_gen():
+        if lore_hits:
+            yield f"data: {json.dumps({'type': 'lore', 'items': lore_hits})}\n\n"
+        t0 = time.perf_counter()
+        n_tokens = 0
+        with llm_lock:
+            stream = llm.create_chat_completion(
+                messages=messages,
+                temperature=req_temp,
+                top_p=0.9,
+                repeat_penalty=1.15,
+                max_tokens=220,
+                stream=True,
+            )
+            for chunk in stream:
+                delta = chunk["choices"][0]["delta"].get("content", "")
+                if delta:
+                    n_tokens += 1
+                    yield f"data: {json.dumps({'type': 'token', 'delta': delta})}\n\n"
+        elapsed = max(0.05, time.perf_counter() - t0)
+        rate = round(n_tokens / elapsed, 1)
+        yield f"data: {json.dumps({'type': 'done', 'tokens': n_tokens, 'tok_per_sec': rate})}\n\n"
 
-    if lore_hits:
-        titles = ", ".join(h["title"] for h in lore_hits)
-        yield f"{partial.strip()}\n\n📖 *Lore consulted: {titles}*"
-
-
-with gr.Blocks(title="Supernatural Mini-GPT") as demo:
-    gr.Markdown(
-        "# Supernatural Mini-GPT (v2 — 3B + Lore RAG)\n"
-        "Chat with **Dean, Sam, Castiel, Crowley, or Bobby** — fine-tuned `Qwen2.5-3B-Instruct` "
-        "(4-bit QLoRA on 327 episodes) grounded with live **Super-wiki Lore RAG**!"
-    )
-    with gr.Row():
-        char_dropdown = gr.Dropdown(
-            choices=list(CHARACTERS.keys()),
-            value="Dean Winchester",
-            label="Choose Character",
-        )
-        temp_slider = gr.Slider(
-            minimum=0.2, maximum=1.0, value=0.65, step=0.05, label="Temperature"
-        )
-        lore_toggle = gr.Checkbox(value=True, label="Hunter's Journal (Wiki Lore RAG)")
-
-    chat = gr.ChatInterface(
-        fn=respond,
-        additional_inputs=[char_dropdown, temp_slider, lore_toggle],
-        examples=[
-            ["Dean, what can the Colt kill?", "Dean Winchester", 0.65, True],
-            ["Bobby, how do we kill a Wendigo?", "Bobby Singer", 0.65, True],
-            ["Sam, tell me about the First Blade.", "Sam Winchester", 0.65, True],
-            ["Cas, what happens if an angel loses their grace?", "Castiel", 0.65, True],
-            ["Crowley, who was Azazel?", "Crowley", 0.65, True],
-        ],
+    return StreamingResponse(
+        event_gen(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
 
-    char_dropdown.change(fn=lambda: [], outputs=chat.chatbot)
-
-demo.queue(default_concurrency_limit=1, max_size=10)
 
 if __name__ == "__main__":
     import uvicorn
-    from fastapi import FastAPI
 
-    fastapi_app = FastAPI()
-    gr.mount_gradio_app(fastapi_app, demo, path="/")
-    uvicorn.run(
-        fastapi_app,
-        host="0.0.0.0",
-        port=int(os.getenv("PORT", "7860")),
-    )
+    uvicorn.run(api, host="0.0.0.0", port=int(os.getenv("PORT", "7860")))

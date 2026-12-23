@@ -7,6 +7,7 @@ COPY hf_space/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY hf_space/app.py ./app.py
+COPY hf_space/ui.html ./ui.html
 COPY hf_space/lore_rag.py ./lore_rag.py
 COPY hf_space/supernatural_lore.json ./supernatural_lore.json
 
