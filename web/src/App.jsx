@@ -232,7 +232,7 @@ export default function App() {
                 >
                   {/* LEFT COLUMN: WaywardSon Moonlit Forest + Plain Character Roster + 3D Dean's EMF Meter */}
                   <aside className="seance-left-col" aria-label="Character Selection and EMF Meter">
-                    <MoonlitForestHeader characterName={activeChar} />
+                    <MoonlitForestHeader characterName={activeChar} characterId={charCfg.id} />
 
                     <div className="vessel-list-wrap">
                       <div className="vessel-buttons">

@@ -35,6 +35,12 @@ export function DossierWall({
               key={name}
               className={`journal-entry-card ${isSelected ? "selected-vessel" : ""}`}
             >
+              <img
+                src={`/portraits/${cfg.id}.png`}
+                alt=""
+                aria-hidden="true"
+                className="dossier-card-portrait"
+              />
               <span className="bloodstain-blob" aria-hidden="true" />
 
               <div className="entry-date-stamp">{cfg.stampDate}</div>

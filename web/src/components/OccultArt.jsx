@@ -152,62 +152,56 @@ export function PeekingVinylRecord({ spinningFast = false, trackTitle = "" }) {
 }
 
 /**
- * WaywardSon.online tribute: Atmospheric full-moon dead-oak forest & 1967 Impala silhouette.
+ * WaywardSon.online tribute: Atmospheric full-moon night backdrop blended seamlessly
+ * with the active character's transparent bone-chalk pencil sketch portrait!
  */
-export function MoonlitForestHeader({ characterName }) {
+export function MoonlitForestHeader({ characterName, characterId = "dean" }) {
   return (
     <div className="moonlit-banner">
       <svg viewBox="0 0 420 175" preserveAspectRatio="xMidYMax slice" className="moonlit-svg" aria-hidden="true">
         <defs>
-          <radialGradient id="bloodMoonGlow" cx="68%" cy="36%" r="44%">
-            <stop offset="0%" stopColor="rgba(232, 220, 198, 0.95)" />
-            <stop offset="16%" stopColor="rgba(180, 145, 110, 0.35)" />
-            <stop offset="52%" stopColor="rgba(139, 0, 0, 0.16)" />
+          <radialGradient id="bloodMoonGlow" cx="26%" cy="34%" r="44%">
+            <stop offset="0%" stopColor="rgba(232, 220, 198, 0.85)" />
+            <stop offset="22%" stopColor="rgba(180, 145, 110, 0.26)" />
+            <stop offset="56%" stopColor="rgba(139, 0, 0, 0.14)" />
             <stop offset="100%" stopColor="rgba(6, 5, 5, 0)" />
           </radialGradient>
           <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#050404" />
-            <stop offset="60%" stopColor="#130b0b" />
-            <stop offset="100%" stopColor="#070606" />
+            <stop offset="65%" stopColor="#120a0a" />
+            <stop offset="100%" stopColor="#090706" />
           </linearGradient>
         </defs>
 
         <rect width="420" height="175" fill="url(#nightSky)" />
-        <circle cx="286" cy="62" r="72" fill="url(#bloodMoonGlow)" />
-        {/* Full Moon with subtle crater shadow */}
-        <circle cx="286" cy="62" r="20" fill="#dfd5c3" opacity="0.92" />
-        <circle cx="292" cy="58" r="5" fill="#bfb29c" opacity="0.45" />
-        <circle cx="280" cy="67" r="3.5" fill="#bfb29c" opacity="0.4" />
-
-        {/* Creeping low graveyard fog */}
-        <ellipse cx="210" cy="148" rx="230" ry="22" fill="rgba(190, 175, 158, 0.08)" />
-
-        {/* Gnarled dead oak tree silhouette on left */}
+        <circle cx="108" cy="58" r="68" fill="url(#bloodMoonGlow)" />
+        <circle cx="108" cy="58" r="16" fill="#dfd5c3" opacity="0.82" />
         <path
-          d="M0,175 L0,18 Q36,34 62,56 Q95,35 138,22 Q105,45 82,66 Q125,68 166,54 Q122,78 74,82 Q52,115 46,175 Z"
+          d="M0,175 L0,22 Q32,38 56,58 Q85,38 118,28 Q88,48 68,68 Q104,70 140,56 Q102,78 62,84 Q44,115 38,175 Z"
           fill="#040303"
         />
-        {/* Distant pine/treeline horizon */}
-        <path
-          d="M0,156 L32,148 L55,153 L88,144 L120,152 L156,146 L195,154 L240,149 L285,154 L335,145 L380,151 L420,146 L420,175 L0,175 Z"
-          fill="#050404"
-        />
-
-        {/* Two hunter silhouettes & classic muscle car roofline against the moonlit mist */}
-        <path
-          d="M172,158 L184,144 L224,143 L238,154 L252,156 L252,165 L164,165 L164,158 Z"
-          fill="#020202"
-        />
-        {/* Sam (taller) & Dean silhouettes */}
-        <path
-          d="M274,166 L276,136 Q276,129 281,129 Q286,129 286,136 L289,166 Z M278,124 A3.8,3.8 0 1,1 285,124 A3.8,3.8 0 1,1 278,124"
-          fill="#020202"
-        />
-        <path
-          d="M298,166 L300,140 Q300,133 305,133 Q310,133 310,140 L312,166 Z M301.5,128 A3.6,3.6 0 1,1 308.5,128 A3.6,3.6 0 1,1 301.5,128"
-          fill="#020202"
-        />
       </svg>
+
+      {/* Clean bg-removed natural grayscale character cutout blended into the WAYWARD Moonlit Banner */}
+      <motion.img
+        key={characterId}
+        src={`/portraits/${characterId}.png`}
+        alt={`${characterName} portrait`}
+        className="banner-portrait-blend"
+        style={{
+          position: "absolute",
+          right: "6px",
+          bottom: "-2px",
+          height: "144px",
+          width: "auto",
+          pointerEvents: "none",
+          filter: "brightness(0.86) contrast(1.08) drop-shadow(0 0 10px rgba(0,0,0,0.9))",
+        }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 0.92 }}
+        transition={{ duration: 0.3, ease: "easeOut" }}
+      />
+
       <div className="moonlit-caption">
         <span className="wayward-script">WAYWARD</span>
         <span className="active-vessel-tag">{characterName}</span>
@@ -231,6 +225,34 @@ export function AnalogEmfMeter({ baseLevel = 1.1, spikeLevel = 3.5, active = fal
   const targetAngleRef = React.useRef(-38);
   const currAngleRef = React.useRef(-38);
   const velRef = React.useRef(0);
+  const emfAudioRef = React.useRef(null);
+
+  // Play the authentic Supernatural EMF meter audio (/audio/emf_supernatural.mp3) while push-button is ON
+  useEffect(() => {
+    if (!emfAudioRef.current) {
+      const a = new Audio("/audio/emf_supernatural.mp3");
+      a.loop = true;
+      a.volume = 0.7;
+      emfAudioRef.current = a;
+    }
+    const audio = emfAudioRef.current;
+    if (testSpike) {
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+    } else {
+      audio.pause();
+      audio.currentTime = 0;
+    }
+  }, [testSpike]);
+
+  useEffect(() => {
+    return () => {
+      if (emfAudioRef.current) {
+        emfAudioRef.current.pause();
+        emfAudioRef.current = null;
+      }
+    };
+  }, []);
 
   // Update target EMF reading & needle target angle (-48deg = 0.0 mG, +48deg = 5.0 mG)
   useEffect(() => {
@@ -452,22 +474,42 @@ export function AnalogEmfMeter({ baseLevel = 1.1, spikeLevel = 3.5, active = fal
           <circle cx="53.5" cy="182.5" r="4" fill="#c7d8eb" />
           <rect x="104" y="173" width="36" height="22" rx="2" fill="#1a1c1e" stroke="#454a4f" strokeWidth="1" />
           <circle cx="122" cy="185" r="5" fill="#0d0e10" stroke="#7c858c" strokeWidth="1.2" />
-          {/* Clickable Red-Body Chrome Toggle Switch (triggers Ghost Test Spike!) */}
+          {/* Clickable Tactile Push-Button Switch (triggers Ghost EMF Spike + Classic Static Crackle!) */}
           <g
             className="emf-toggle-switch"
             onClick={() => setTestSpike((s) => !s)}
             style={{ cursor: "pointer" }}
+            role="button"
+            tabIndex={0}
+            aria-label={testSpike ? "Turn off EMF meter sound" : "Push EMF meter test button"}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setTestSpike((s) => !s);
+              }
+            }}
           >
-            <title>Click switch to test ghost EMF spike!</title>
-            <rect x="154" y="174" width="22" height="18" rx="2" fill={testSpike ? "#d92b2b" : "#a83823"} stroke="#4d140a" strokeWidth="1.2" />
-            <line
-              x1="165"
-              y1="189"
-              x2={testSpike ? "171" : "160"}
-              y2="207"
-              stroke="url(#chromeMetal)"
-              strokeWidth="4.5"
-              strokeLinecap="round"
+            <title>{testSpike ? "Push to silence EMF meter" : "Push to activate EMF meter sound & spike!"}</title>
+            {/* Square black switch bezel */}
+            <rect x="153" y="173" width="24" height="22" rx="3" fill="#18191b" stroke="#52575e" strokeWidth="1.2" />
+            {/* Recessed circular chrome collar */}
+            <circle cx="165" cy="184" r="8.5" fill="#2c3035" stroke="#8c939c" strokeWidth="1.2" />
+            {/* Physical round red push-button plunger (depresses + lights up when ON) */}
+            <circle
+              cx="165"
+              cy={testSpike ? "185" : "183"}
+              r={testSpike ? "6.2" : "6.8"}
+              fill={testSpike ? "#ff2b2b" : "#a81c1c"}
+              stroke={testSpike ? "#ffb3b3" : "#4f0909"}
+              strokeWidth="1.1"
+              filter={testSpike ? "url(#ledHalo)" : undefined}
+            />
+            <circle
+              cx="163.2"
+              cy={testSpike ? "183.2" : "181.2"}
+              r="1.8"
+              fill={testSpike ? "#ffe5e5" : "#d96b6b"}
+              opacity="0.75"
             />
           </g>
           <rect x="188" y="175" width="15" height="15" rx="1.5" fill="#1c74c7" stroke="#0d3d6b" strokeWidth="1" />

@@ -182,6 +182,15 @@ def web_app():
     assets_dir = DIST_DIR / "assets"
     if assets_dir.exists():
         api.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+    portraits_dir = DIST_DIR / "portraits"
+    if portraits_dir.exists():
+        api.mount("/portraits", StaticFiles(directory=str(portraits_dir)), name="portraits")
+    audio_dir = DIST_DIR / "audio"
+    if audio_dir.exists():
+        api.mount("/audio", StaticFiles(directory=str(audio_dir)), name="audio")
+    journal_dir = DIST_DIR / "journal"
+    if journal_dir.exists():
+        api.mount("/journal", StaticFiles(directory=str(journal_dir)), name="journal")
 
     @api.get("/")
     def index():

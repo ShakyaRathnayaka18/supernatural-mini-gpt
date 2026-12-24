@@ -31,7 +31,7 @@ export const CHARACTERS = {
     inkColor: "#d9b36c",
     sealColor: "#7a5320",
     signature: "- Sam Winchester",
-    quote: "If there's a key, then there must also be a lock.",
+    quote: "It doesn't matter what you are. It matters what you do.",
     bio: "Walked away from Stanford law straight back into the fire. Cross-references Latin exorcisms, Men of Letters bunker files, and John's leather journal before kicking doors down.",
     deanNote:
       "Kid reads dusty Latin tomes for fun. Still uses way too much conditioner, still smarter than every monster in the room.",
@@ -94,7 +94,7 @@ export const CHARACTERS = {
     inkColor: "#e6b422",
     sealColor: "#8a5a14",
     signature: "- Bobby S.",
-    quote: "Family don't end with blood, boy. Now grab the salt, idjit.",
+    quote: "Family don't end with blood, boy.",
     bio: "Runs a rusted auto salvage yard hiding a reinforced panic room and two thousand occult volumes. Impersonates FBI, CDC, and Homeland Security before his first cup of coffee.",
     deanNote:
       "Closest thing we've got to a real home. Calls us idjits twelve times a day and still answers the FBI burner phone at 4 AM.",

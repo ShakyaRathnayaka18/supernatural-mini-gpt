@@ -294,6 +294,17 @@ body,
   display: block;
 }
 
+.banner-portrait-blend {
+  position: absolute;
+  right: 4px;
+  bottom: -6px;
+  height: 152px;
+  width: auto;
+  pointer-events: none;
+  filter: sepia(0.28) contrast(1.12);
+  mix-blend-mode: screen;
+}
+
 .moonlit-caption {
   position: absolute;
   top: 10px;
@@ -609,12 +620,34 @@ body,
   accent-color: var(--amber-ink);
 }
 
-/* CENTER COLUMN: Flat Dark Leather Desk (no radial halo) */
+/* CENTER COLUMN: Flat Dark Leather Desk with Blended Chalk Character Watermark */
 .seance-center-col {
+  position: relative;
   background: #0d0908;
   display: flex;
   flex-direction: column;
   min-height: 0;
+  overflow: hidden;
+}
+
+.center-bg-portrait {
+  position: absolute;
+  right: 24px;
+  bottom: 58px;
+  width: min(440px, 68%);
+  max-height: 76%;
+  object-fit: contain;
+  opacity: 0.14;
+  pointer-events: none;
+  user-select: none;
+  filter: sepia(0.35) contrast(1.15);
+  z-index: 0;
+}
+
+.journal-entries-scroll,
+.typewriter-composer {
+  position: relative;
+  z-index: 2;
 }
 
 .journal-top-strip {
@@ -1059,7 +1092,7 @@ body,
 }
 
 /* ==========================================================================
-   PAGE II: 2-PAGE OPEN TATTERED PARCHMENT GRIMOIRE (horrorgifs & funch tribute)
+   PAGE II: JOHN WINCHESTER'S 1990s SADDLE-TAN 3-RING LEATHER DAY-PLANNER
    ========================================================================== */
 .full-tab-pane {
   flex: 1;
@@ -1067,280 +1100,748 @@ body,
   overflow-y: auto;
 }
 
-.grimoire-desk {
-  padding: 18px 24px;
-  display: flex;
-  justify-content: center;
-}
-
-.grimoire-leather-cover {
-  position: relative;
-  width: 100%;
-  max-width: 1160px;
-  background: linear-gradient(135deg, #2b120d 0%, #140806 50%, #26100b 100%);
-  border: 5px ridge #8f5c1e;
-  border-radius: 8px;
-  padding: 16px;
-  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.9);
-}
-
-.brass-clasp {
-  position: absolute;
-  width: 22px;
-  height: 22px;
-  border: 3px solid #c9922e;
-  pointer-events: none;
-}
-.brass-clasp.tl { top: 4px; left: 4px; border-right: none; border-bottom: none; }
-.brass-clasp.tr { top: 4px; right: 4px; border-left: none; border-bottom: none; }
-.brass-clasp.bl { bottom: 4px; left: 4px; border-right: none; border-top: none; }
-.brass-clasp.br { bottom: 4px; right: 4px; border-left: none; border-top: none; }
-
-.grimoire-spread {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1.15fr);
-  background: #1a0b08;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.8);
-}
-
-.parchment-page {
-  position: relative;
-  min-height: 540px;
-  padding: 22px 26px;
-  color: var(--sepia-ink);
-  background-color: #e6d4b1;
-  background-image:
-    radial-gradient(circle at 15% 15%, rgba(255, 246, 224, 0.45) 0%, transparent 55%),
-    radial-gradient(circle at 85% 88%, rgba(120, 76, 30, 0.28) 0%, transparent 50%),
-    linear-gradient(180deg, #ead9b9 0%, #d5bc8f 100%);
-  box-shadow: inset 0 0 38px rgba(88, 52, 16, 0.46);
+.jw-desk {
+  min-height: 100%;
+  padding: 14px 20px 26px;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-}
-
-.grimoire-spine {
-  background: linear-gradient(
-    90deg,
-    rgba(42, 24, 10, 0.55) 0%,
-    #120806 48%,
-    rgba(42, 24, 10, 0.55) 100%
-  );
-}
-
-.blood-smudge.top-stain {
-  position: absolute;
-  top: -18px;
-  right: 28px;
-  width: 74px;
-  height: 54px;
-  border-radius: 50%;
-  background: rgba(139, 0, 0, 0.16);
-  filter: blur(6px);
-  pointer-events: none;
-}
-
-.coffee-ring-stain {
-  position: absolute;
-  bottom: 24px;
-  right: 26px;
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  border: 5px solid rgba(112, 70, 26, 0.15);
-  filter: blur(1px);
-  pointer-events: none;
-}
-
-.grimoire-page-head {
-  border-bottom: 2px double rgba(95, 42, 22, 0.55);
-  padding-bottom: 8px;
-  margin-bottom: 12px;
-}
-
-.folio-num {
-  font-family: "Courier Prime", monospace;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: #7a1212;
-}
-
-.grimoire-heading,
-.folio-entity-title {
-  margin: 3px 0 0;
-  font-family: "Cinzel Decorative", Georgia, serif;
-  font-size: 1.38rem;
-  color: #24120b;
-}
-
-.grimoire-search-form {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-
-.grimoire-search-input {
-  flex: 1;
-  background: rgba(255, 248, 232, 0.65);
-  border: 1px solid #7c5c34;
-  padding: 7px 10px;
-  font-family: "Courier Prime", monospace;
-  font-size: 0.84rem;
-  color: #1f140b;
-}
-
-.grimoire-ink-btn {
-  font-family: "Special Elite", monospace;
-  font-size: 0.78rem;
-  background: #2b1a10;
-  color: #f6e7ca;
-  border: 1px solid #5c3d22;
-  padding: 6px 11px;
-  cursor: pointer;
-  display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 14px;
+  background-color: #130c08;
+  background-image:
+    radial-gradient(ellipse at 50% 45%, rgba(62, 34, 16, 0.34) 0%, rgba(12, 7, 5, 0.92) 78%);
 }
-.grimoire-ink-btn:hover:not(:disabled) {
-  background: #472816;
+
+/* Top Search & Manila Divider Tabs on the Wood Desk */
+.jw-desk-toolbar {
+  width: 100%;
+  max-width: 1120px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
-.grimoire-ink-btn:disabled {
+
+.jw-search-bar {
+  display: flex;
+  gap: 8px;
+}
+
+.jw-search-input {
+  flex: 1;
+  min-width: 0;
+  background: #1d130d;
+  color: #f4e6cc;
+  border: 1px solid #6b411e;
+  padding: 8px 12px;
+  font-family: "Courier Prime", monospace;
+  font-size: 0.86rem;
+}
+.jw-search-input::placeholder {
+  color: #9e866a;
+}
+.jw-search-input:focus {
+  outline: none;
+  border-color: #d49448;
+}
+
+.jw-brass-btn {
+  font-family: "Special Elite", "Courier Prime", monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  background: linear-gradient(180deg, #523017 0%, #2d180a 100%);
+  color: #f7e6c4;
+  border: 1px solid #9d682d;
+  padding: 7px 14px;
+  cursor: pointer;
+  transition: background-color 150ms cubic-bezier(0.23, 1, 0.32, 1), border-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.jw-brass-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #6e411f 0%, #3d210e 100%);
+  border-color: #d49a4c;
+}
+.jw-brass-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
 
-.grimoire-cat-pills {
+.jw-divider-tabs {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
-  margin-bottom: 12px;
 }
 
-.cat-wax-tab {
+.jw-manila-tab {
   font-family: "Courier Prime", monospace;
-  font-size: 0.71rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  background: rgba(94, 62, 30, 0.14);
-  color: #3a2414;
-  border: 1px solid rgba(94, 62, 30, 0.45);
-  padding: 3px 8px;
+  letter-spacing: 0.06em;
+  background: #2b1d12;
+  color: #d6be96;
+  border: 1px solid #593a20;
+  border-bottom-width: 2px;
+  border-radius: 4px 4px 0 0;
+  padding: 4px 11px;
   cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
 }
-.cat-wax-tab.active {
-  background: #7a1212;
-  color: #fdf1da;
-  border-color: #4a0606;
+.jw-manila-tab:hover {
+  background: #3d2817;
+  color: #fff2d8;
+}
+.jw-manila-tab.active {
+  background: #d9c398;
+  color: #21150b;
+  border-color: #a67c46;
 }
 
-.grimoire-toc-list {
+/* SADDLE-TAN STITCHED LEATHER 3-RING BINDER (matches JohnWinchesterJournal_1.webp & 5.webp) */
+.jw-leather-binder {
+  position: relative;
+  width: 100%;
+  max-width: 1120px;
+  padding: 18px 22px 18px 18px;
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 22% 18%, rgba(214, 144, 68, 0.28) 0%, transparent 55%),
+    radial-gradient(ellipse at 82% 85%, rgba(64, 28, 6, 0.45) 0%, transparent 55%),
+    linear-gradient(135deg, #b86f2a 0%, #995419 42%, #7d4010 76%, #69330a 100%);
+  border: 2px solid #4d2306;
+  box-shadow:
+    0 24px 54px rgba(0, 0, 0, 0.88),
+    inset 0 2px 3px rgba(242, 188, 120, 0.35),
+    inset 0 -4px 10px rgba(42, 16, 4, 0.65);
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+}
+
+.jw-leather-stitching {
+  position: absolute;
+  inset: 7px;
+  border: 2px dashed rgba(235, 186, 124, 0.62);
+  border-radius: 10px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Left Inside Leather Pocket with HW Blind Emboss & Tucked Clippings */
+.jw-left-pocket {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 12px 4px 10px 6px;
+  overflow: visible;
+}
+
+.jw-tucked-clip {
+  position: relative;
+  width: 104px;
+  margin-left: -4px;
+  margin-bottom: -14px;
+  padding: 8px 8px 18px;
+  text-align: left;
+  background: linear-gradient(180deg, #e8d9b8 0%, #d2bc91 100%);
+  color: #23180f;
+  border: 1px solid #8a6e44;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.jw-tucked-clip.clip-fire {
+  transform: rotate(-4deg);
+  z-index: 1;
+}
+.jw-tucked-clip.clip-mystery {
+  transform: rotate(2.5deg) translateX(4px);
+  background: linear-gradient(180deg, #ecd8b0 0%, #d9b87a 100%);
+  z-index: 2;
+}
+.jw-tucked-clip.clip-missing {
+  transform: rotate(-2deg) translateX(2px);
+  padding-bottom: 30px;
+  z-index: 3;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .jw-tucked-clip:hover {
+    transform: translateY(-6px) rotate(0deg);
+    z-index: 6;
+  }
+}
+
+.clip-head {
+  font-family: "Courier Prime", monospace;
+  font-size: 0.56rem;
+  font-weight: 700;
+  color: #7d1515;
+  letter-spacing: 0.04em;
+}
+.clip-sub {
+  font-family: "Special Elite", monospace;
+  font-size: 0.64rem;
+  line-height: 1.15;
+  color: #1c130c;
+}
+
+.jw-pocket-flap {
+  position: relative;
+  z-index: 5;
+  height: 140px;
+  margin-top: -12px;
+  border-radius: 4px 10px 6px 6px;
+  background: linear-gradient(155deg, #a65c1e 0%, #7d3e0f 70%, #5e2c08 100%);
+  border-top: 2px solid #c9833d;
+  border-right: 2px solid #4f2306;
+  box-shadow:
+    inset 0 2px 4px rgba(240, 184, 118, 0.25),
+    0 -4px 10px rgba(0, 0, 0, 0.42);
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 12px 10px;
+}
+
+.jw-hw-emboss {
+  font-family: "Cinzel Decorative", Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: rgba(54, 22, 4, 0.68);
+  text-shadow: 1px 1px 0 rgba(224, 158, 86, 0.35);
+  user-select: none;
+}
+
+/* Right-side Stitched Leather Clasp Strap */
+.jw-clasp-strap {
+  position: absolute;
+  right: -20px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 92px;
+  border-radius: 4px 14px 14px 4px;
+  background: linear-gradient(180deg, #b56a25 0%, #8a4812 55%, #69330a 100%);
+  border: 2px solid #4a2105;
+  box-shadow: 4px 6px 14px rgba(0, 0, 0, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.jw-clasp-strap::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px dashed rgba(235, 186, 124, 0.58);
+  border-radius: 2px 10px 10px 2px;
+}
+
+.jw-clasp-stud {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f5d896 0%, #9c6a24 68%, #4d2e08 100%);
+  border: 1px solid #3a2005;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+/* CENTER FLIPBOOK WELL */
+.jw-book-well {
+  position: relative;
+  z-index: 3;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.jw-loading-sheet {
+  width: 100%;
+  min-height: 540px;
+  background: #f2e9d6;
+  color: #241911;
+  border: 1px solid #967b54;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Patrick Hand SC", cursive;
+  font-size: 1.4rem;
+  letter-spacing: 0.06em;
+}
+
+.jw-flip-stage {
+  position: relative;
+  width: 100%;
+  max-width: 920px;
+  min-height: 585px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.jw-flipbook-mount {
+  width: 910px;
+  height: 585px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Floating Chrome 3-Ring Metal Binder Spine */
+.jw-chrome-spine {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 34px;
+  z-index: 40;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 72px 0;
+}
+
+.jw-spine-rail {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    #52565c 0%,
+    #d6dade 28%,
+    #ffffff 50%,
+    #92979e 74%,
+    #3d4045 100%
+  );
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.65);
+}
+
+.jw-chrome-ring {
+  position: relative;
+  z-index: 2;
+  width: 46px;
+  height: 15px;
+  border-radius: 10px;
+  background: linear-gradient(
+    180deg,
+    #575b61 0%,
+    #eef1f4 30%,
+    #ffffff 48%,
+    #878c94 74%,
+    #2e3136 100%
+  );
+  border: 1px solid #2b2d30;
+  box-shadow:
+    0 5px 8px rgba(0, 0, 0, 0.55),
+    inset 0 1px 1px rgba(255, 255, 255, 0.85);
+}
+
+/* AUTHENTIC 1990s RULED DAY-PLANNER PAPER SHEET */
+.jw-page {
+  background-color: #f3ead6;
+  color: #1c1612;
+  overflow: hidden;
+  border: 1px solid #b5a07c;
+  box-shadow: inset 0 0 26px rgba(107, 79, 41, 0.24);
+  user-select: none;
+}
+
+.jw-page-left {
+  background-image: linear-gradient(90deg, #f5edd9 0%, #f1e6cf 88%, #d9c8a7 100%);
+}
+
+.jw-page-right {
+  background-image: linear-gradient(90deg, #d9c8a7 0%, #f1e6cf 12%, #f5edd9 100%);
+}
+
+/* 3 Punched Binder Holes on the Inner Spine Edge */
+.jw-punch-holes {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 80px 0;
+  pointer-events: none;
+  z-index: 3;
+}
+.jw-punch-holes.right-holes {
+  right: 4px;
+}
+.jw-punch-holes.left-holes {
+  left: 4px;
+}
+
+.jw-hole {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #291c11;
+  border: 1px solid #9c8663;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+/* Inner Planner Layout */
+.jw-planner-sheet {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 26px 10px 26px;
+}
+
+.jw-page-left .jw-planner-sheet {
+  padding-right: 32px;
+}
+.jw-page-right .jw-planner-sheet {
+  padding-left: 32px;
+}
+
+.jw-sheet-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 2px solid #5c768f;
+  padding-bottom: 5px;
+  margin-bottom: 6px;
+}
+
+.jw-sheet-month {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: "Courier Prime", monospace;
+  color: #324a61;
+}
+.jw-sheet-month strong {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+}
+.jw-sheet-month span {
+  font-size: 0.66rem;
+  letter-spacing: 0.05em;
+  color: #546d85;
+}
+
+.jw-red-count {
+  font-family: "Caveat", cursive;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #9e1414;
+  border: 1.5px solid #9e1414;
+  border-radius: 50% 42% 55% 46%;
+  padding: 0 7px;
+  line-height: 1.2;
+  transform: rotate(-3deg);
+}
+
+/* Ruled Paper Body with Left Margin Hours (8am - 5pm) */
+.jw-sheet-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 8px;
+  background-image: linear-gradient(to bottom, transparent 25px, rgba(114, 146, 176, 0.34) 26px);
+  background-size: 100% 26px;
+  background-position: 0 6px;
+}
+
+.jw-hours-rail {
+  border-right: 1px solid rgba(186, 86, 86, 0.42);
+  padding-right: 4px;
+  padding-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  font-family: "Courier Prime", monospace;
+  font-size: 0.58rem;
+  color: #6b7d8e;
+  text-align: right;
+  user-select: none;
+}
+
+.jw-handwritten-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: 2px;
+}
+
+.jw-ink-title {
+  margin: 0 0 2px;
+  font-family: "Permanent Marker", "Patrick Hand SC", cursive;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  color: #19130f;
+  line-height: 1.2;
+}
+
+.jw-red-subnote {
+  margin: 0 0 8px;
+  font-family: "Patrick Hand SC", cursive;
+  font-size: 0.86rem;
+  color: #8f1313;
+  letter-spacing: 0.04em;
+}
+
+/* Page 0: Clickable Handwritten Case Index */
+.jw-index-list {
   list-style: none;
   margin: 0;
   padding: 0;
   flex: 1;
-  max-height: 310px;
+  max-height: 345px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
-.toc-entry-btn {
+.jw-index-btn {
   width: 100%;
   background: transparent;
   border: none;
-  padding: 6px 8px;
-  font-family: "IM Fell English", Georgia, serif;
-  font-size: 1rem;
-  color: #24160c;
+  padding: 4px 4px;
+  font-family: "Patrick Hand SC", cursive;
+  font-size: 1.02rem;
+  letter-spacing: 0.03em;
+  color: #1c1510;
   cursor: pointer;
   display: flex;
-  align-items: center;
-  gap: 7px;
+  align-items: baseline;
+  gap: 5px;
   text-align: left;
+  transition: background-color 140ms ease, color 140ms ease;
 }
-.toc-entry-btn:hover,
-.toc-entry-btn.selected {
-  background: rgba(122, 18, 18, 0.13);
-  color: #6e0b0b;
-  font-weight: 700;
-}
-
-.pentagram-bullet {
-  color: #7a1212;
-  display: inline-flex;
+.jw-index-btn:hover {
+  background: rgba(143, 19, 19, 0.11);
+  color: #7d0d0d;
 }
 
-.toc-dots {
+.jw-idx-mark {
+  color: #8f1313;
+  font-size: 0.78rem;
+}
+
+.jw-idx-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.jw-idx-dots {
   flex: 1;
-  border-bottom: 1px dotted rgba(80, 52, 26, 0.45);
+  border-bottom: 1px dotted rgba(60, 44, 28, 0.45);
 }
 
-.toc-cat {
+.jw-idx-pg {
   font-family: "Courier Prime", monospace;
-  font-size: 0.68rem;
-  color: #5c4028;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #8f1313;
 }
 
-.grimoire-page-foot {
-  margin-top: 12px;
+.jw-bobby-sticky {
+  position: relative;
+  margin-top: auto;
+  padding: 8px 10px;
+  background: #ede0a8;
+  border: 1px solid #b59d5c;
+  font-family: "Caveat", cursive;
+  font-size: 1.02rem;
+  line-height: 1.25;
+  color: #21180e;
+  transform: rotate(-0.8deg);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.18);
+}
+
+/* Silver Paperclip Detail */
+.jw-paperclip {
+  position: absolute;
+  top: -10px;
+  right: 12px;
+  width: 12px;
+  height: 24px;
+  border: 2px solid #757a82;
+  border-radius: 6px;
+  box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+.jw-paperclip.small {
+  top: -9px;
+  right: 4px;
+  width: 8px;
+  height: 16px;
+}
+
+/* Lore Pages: Header + Raw Ink Sketch + ALL-CAPS Prose + Circled Kill Callout */
+.jw-entry-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.jw-entry-title {
+  margin: 0 0 5px;
+  font-family: "Permanent Marker", "Patrick Hand SC", cursive;
+  font-size: 1.18rem;
+  line-height: 1.15;
+  color: #17120e;
+  text-decoration: underline;
+  text-decoration-color: #8f1313;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+/* Thick Black Marker Boxed Warning ([ PART MAN / PART BEAST ]) */
+.jw-marker-box {
+  display: inline-block;
+  font-family: "Patrick Hand SC", cursive;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #17110d;
+  border: 2px solid #1b1510;
+  padding: 1px 7px;
+  transform: rotate(-1.2deg);
+}
+
+.jw-sketch-wrap {
+  flex-shrink: 0;
+  width: 82px;
+  height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.jw-wendigo-sketch {
+  width: auto;
+  height: 92px;
+  max-width: 96px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  opacity: 0.9;
+  filter: contrast(1.15);
+}
+
+.jw-ink-svg {
+  width: 78px;
+  height: 78px;
+  mix-blend-mode: multiply;
+  opacity: 0.86;
+}
+
+.jw-lore-prose {
+  flex: 1;
+  min-height: 0;
+  max-height: 295px;
+  overflow-y: auto;
+  padding: 0 8px 14px 0;
+  font-family: "Patrick Hand SC", "Courier Prime", cursive;
+  font-size: 1.03rem;
+  line-height: 1.56;
+  letter-spacing: 0.02em;
+  color: #1b1511;
+  text-wrap: pretty;
+  user-select: text;
+  scrollbar-width: thin;
+  scrollbar-color: #a68b60 transparent;
+}
+.jw-lore-prose::-webkit-scrollbar {
+  width: 5px;
+}
+.jw-lore-prose::-webkit-scrollbar-track {
+  background: transparent;
+}
+.jw-lore-prose::-webkit-scrollbar-thumb {
+  background: rgba(122, 92, 52, 0.45);
+  border-radius: 3px;
+}
+
+.jw-page-bottom-row {
+  margin-top: auto;
   padding-top: 8px;
-  border-top: 1px solid rgba(95, 62, 32, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* John's Iconic Giant Circled Thick-Marker Weakness ("FIRE", "SILVER", "BORAX") */
+.jw-circled-kill {
+  font-family: "Permanent Marker", cursive;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  color: #17120e;
+  border: 2.5px solid #17120e;
+  border-radius: 52% 46% 56% 44%;
+  padding: 2px 13px;
+  transform: rotate(-3deg);
+  box-shadow: 0 0 0 1.5px rgba(143, 19, 19, 0.55);
+}
+
+.jw-ask-clip-btn {
+  position: relative;
+  font-family: "Special Elite", monospace;
+  font-size: 0.74rem;
+  background: #2b180c;
+  color: #f9ebd0;
+  border: 1px solid #6e4422;
+  padding: 6px 18px 6px 12px;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+.jw-ask-clip-btn:hover {
+  background: #8b1111;
+  border-color: #4a0606;
+}
+
+.jw-back-note {
+  justify-content: center;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* Tiny 1990 Day-Timer Calendar Footer */
+.jw-mini-cal {
+  margin-top: 6px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(92, 118, 143, 0.45);
   display: flex;
   justify-content: space-between;
   font-family: "Courier Prime", monospace;
-  font-size: 0.69rem;
-  color: #5c4028;
+  font-size: 0.58rem;
+  color: #556b80;
+  letter-spacing: 0.04em;
 }
 
-.folio-article {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-
-.folio-sigil-float {
-  float: right;
-  margin: 0 0 10px 14px;
-}
-
-.folio-Dropcap-prose {
-  font-family: "IM Fell English", Georgia, serif;
-  font-size: 1.04rem;
-  line-height: 1.62;
-  color: #1f140b;
-  margin: 0 0 14px;
-  max-height: 290px;
-  overflow-y: auto;
-  padding-right: 6px;
-  text-wrap: pretty;
-}
-
-.crimson-dropcap {
-  float: left;
-  font-family: "Cinzel Decorative", Georgia, serif;
-  font-size: 2.95rem;
-  line-height: 0.82;
-  padding: 3px 4px 0 0;
-  color: #7a0c0c;
-  font-weight: 900;
-}
-
-.dean-scribble-callout {
-  background: rgba(25, 79, 130, 0.1);
-  border: 1px dashed #1d558a;
-  padding: 8px 11px;
-  font-family: "Caveat", cursive;
-  font-size: 1.15rem;
-  color: #134678;
-  margin-bottom: 14px;
-}
-.dean-tag {
-  font-weight: 700;
-}
-
-.folio-actions {
-  margin-top: auto;
+/* Bottom Wood-Desk Flip Controls */
+.jw-desk-footer {
+  width: 100%;
+  max-width: 1120px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1348,26 +1849,58 @@ body,
   gap: 10px;
 }
 
-.page-turn-btns {
+.jw-nav-controls {
   display: flex;
-  gap: 6px;
+  gap: 8px;
 }
 
-.wax-seal-summon-btn {
-  font-family: "Special Elite", monospace;
-  font-size: 0.8rem;
-  background: linear-gradient(180deg, #8b0000 0%, #520404 100%);
-  color: #fff2d9;
-  border: 2px outset #b82e2e;
-  padding: 7px 13px;
-  cursor: pointer;
-  display: inline-flex;
+.jw-page-status {
+  font-family: "Courier Prime", monospace;
+  font-size: 0.76rem;
+  color: #d9bf94;
+  letter-spacing: 0.07em;
+  display: flex;
   align-items: center;
-  gap: 7px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  gap: 8px;
 }
-.wax-seal-summon-btn:hover {
-  background: linear-gradient(180deg, #a61111 0%, #6b0808 100%);
+.jw-hint-sep {
+  color: #8f1313;
+}
+
+.jw-sfx-btn {
+  font-family: "Courier Prime", monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: #1f140d;
+  color: #d9bf94;
+  border: 1px solid #6b4322;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+.jw-sfx-btn.on {
+  border-color: #b57733;
+  color: #ffebc7;
+}
+
+/* Responsive: Single-Page Portrait Flipbook on Tablets/Phones */
+@media (max-width: 960px) {
+  .jw-leather-binder {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+  .jw-left-pocket,
+  .jw-clasp-strap,
+  .jw-chrome-spine {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jw-tucked-clip,
+  .jw-brass-btn,
+  .jw-manila-tab {
+    transition: none;
+  }
 }
 
 /* ==========================================================================
@@ -1417,7 +1950,22 @@ body,
   display: flex;
   flex-direction: column;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
   transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.dossier-card-portrait {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 96px;
+  height: 112px;
+  object-fit: cover;
+  object-position: center top;
+  opacity: 0.25;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 70% 75% at 62% 45%, rgba(0, 0, 0, 1) 35%, rgba(0, 0, 0, 0) 95%);
+  mask-image: radial-gradient(ellipse 70% 75% at 62% 45%, rgba(0, 0, 0, 1) 35%, rgba(0, 0, 0, 0) 95%);
 }
 
 .journal-entry-card::before {
