@@ -2,36 +2,18 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { PageFlip } from "page-flip";
 
 const CATEGORIES = [
-  { id: "ALL", label: "ALL" },
-  { id: "Creatures & Spirits", label: "CREATURES" },
-  { id: "Demons", label: "DEMONS" },
-  { id: "Angels", label: "ANGELS" },
-  { id: "Weapons & Mystical Artifacts", label: "RELICS" },
-  { id: "Symbols & Rituals", label: "RITUALS" },
-  { id: "Witches", label: "WITCHES" },
-  { id: "Hunters", label: "HUNTERS" },
+  { id: "ALL", label: "All" },
+  { id: "Creatures & Spirits", label: "Creatures" },
+  { id: "Demons", label: "Demons" },
+  { id: "Angels", label: "Angels" },
+  { id: "Weapons & Mystical Artifacts", label: "Relics" },
+  { id: "Symbols & Rituals", label: "Rituals" },
+  { id: "Witches", label: "Witches" },
+  { id: "Hunters", label: "Hunters" },
 ];
-
-const PLANNER_DATES = [
-  "NOV 2, 1983",
-  "OCT 18, 1990",
-  "OCT 19, 1990",
-  "OCT 22, 1990",
-  "OCT 25, 1990",
-  "OCT 28, 1990",
-  "NOV 04, 1990",
-  "NOV 11, 1990",
-  "NOV 17, 1990",
-  "NOV 24, 1990",
-  "DEC 03, 1990",
-  "DEC 12, 1990",
-];
-
-const PLANNER_HOURS = ["8am", "9", "10", "11", "Noon", "1pm", "2", "3", "4", "5"];
 
 /**
- * Synthesizes a subtle, dry-paper page-turn rustle via Web Audio API.
- * Zero external files needed; respects user mute toggle.
+ * Synthesizes a subtle dry-paper page-turn rustle via Web Audio API.
  */
 function playPaperFlipSound(audioCtxRef) {
   try {
@@ -53,9 +35,8 @@ function playPaperFlipSound(audioCtxRef) {
 
     for (let i = 0; i < length; i++) {
       const t = i / length;
-      // Soft attack, papery mid-swish, quick dry decay
       const env = Math.sin(Math.PI * t) * Math.pow(1 - t, 0.7);
-      data[i] = (Math.random() * 2 - 1) * env * 0.28;
+      data[i] = (Math.random() * 2 - 1) * env * 0.25;
     }
 
     const src = ctx.createBufferSource();
@@ -69,7 +50,7 @@ function playPaperFlipSound(audioCtxRef) {
 
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.001, ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.24, ctx.currentTime + 0.04);
+    gain.gain.linearRampToValueAtTime(0.22, ctx.currentTime + 0.04);
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
 
     src.connect(filter);
@@ -82,121 +63,55 @@ function playPaperFlipSound(audioCtxRef) {
 }
 
 /**
- * Extracts a punchy thick-marker kill/weakness callout from the lore text,
- * mimicking John Winchester's circled "FIRE" / "[ PART MAN / PART BEAST ]" notes.
+ * Picks the best matching hand-drawn black-ink diary illustration for every
+ * main category or iconic chapter. Blended directly into the weathered paper
+ * with mix-blend-mode: multiply.
  */
-function extractKillCallout(title = "", text = "", category = "") {
-  const hay = `${title} ${text}`.toLowerCase();
-  if (hay.includes("wendigo") || hay.includes("flamethrower") || hay.includes("flare")) {
-    return { boxed: "PART MAN / PART BEAST", circled: "FIRE" };
+function getIllustrationForEntry(title = "", category = "", index = 0) {
+  const hay = `${title} ${category}`.toLowerCase();
+  if (hay.includes("wendigo")) {
+    return { src: "/journal/illus-wendigo.png", alt: "Wendigo ink illustration", tall: true, isWendigo: true };
   }
-  if (hay.includes("borax")) {
-    return { boxed: "LEVIATHAN // PURGATORY", circled: "BORAX" };
+  if (hay.includes("leviathan")) {
+    return { src: "/journal/illus-leviathan.png", alt: "Leviathan ink illustration", tall: false };
   }
-  if (hay.includes("angel blade") || category.toLowerCase().includes("angel")) {
-    return { boxed: "CELESTIAL // HIGH THREAT", circled: "ANGEL BLADE" };
+  if (hay.includes("dragon")) {
+    return { src: "/journal/illus-dragon.png", alt: "Dragon ink illustration", tall: false };
   }
-  if (hay.includes("the colt") || hay.includes("colt")) {
-    return { boxed: "SAMUEL COLT // 1835", circled: "13 BULLETS" };
+  if (hay.includes("angel") || hay.includes("archangel") || hay.includes("seraph") || hay.includes("castiel")) {
+    return { src: "/journal/illus-angel.png", alt: "Archangel ink illustration", tall: true };
   }
-  if (hay.includes("decapitat")) {
-    return { boxed: "LIVES IN PACKS", circled: "DECAPITATE" };
+  if (hay.includes("demon") || hay.includes("azazel") || hay.includes("hell") || hay.includes("crowley") || hay.includes("lucifer")) {
+    return { src: "/journal/illus-demon.png", alt: "Demon ink illustration", tall: true };
   }
-  if (hay.includes("silver")) {
-    return { boxed: "SHAPESHIFTER / BEAST", circled: "SILVER" };
+  if (hay.includes("colt") || hay.includes("blade") || hay.includes("weapon") || hay.includes("relic") || hay.includes("artifact") || hay.includes("knife")) {
+    return { src: "/journal/illus-relics.png", alt: "Hunter relic ink illustration", tall: false };
   }
-  if (hay.includes("salt") && hay.includes("burn")) {
-    return { boxed: "VENGEFUL SPIRIT", circled: "SALT & BURN" };
+  if (hay.includes("witch") || hay.includes("hex") || hay.includes("coven") || hay.includes("spell")) {
+    return { src: "/journal/illus-witches.png", alt: "Witchcraft raven ink illustration", tall: true };
   }
-  if (hay.includes("holy water") || hay.includes("exorcis") || category.toLowerCase().includes("demon")) {
-    return { boxed: "BLACK EYES // SULFUR", circled: "DEVIL'S TRAP" };
+  if (hay.includes("ritual") || hay.includes("symbol") || hay.includes("sigil") || hay.includes("trap") || hay.includes("ward")) {
+    return { src: "/journal/illus-rituals.png", alt: "Occult seal ink illustration", tall: false };
   }
-  if (hay.includes("dead man")) {
-    return { boxed: "BLOOD FEEDER", circled: "DEAD MAN'S BLOOD" };
+  if (hay.includes("hunter") || hay.includes("winchester") || hay.includes("bobby") || hay.includes("men of letters")) {
+    return { src: "/journal/illus-hunters.png", alt: "Hunter compass ink illustration", tall: false };
   }
-  if (hay.includes("iron")) {
-    return { boxed: "COLD IRON WEAKNESS", circled: "PURE IRON" };
-  }
-  if (hay.includes("fire") || hay.includes("burn")) {
-    return { boxed: "HIGHLY HOSTILE", circled: "FIRE" };
-  }
-  return { boxed: "FIELD VERIFIED", circled: "SALT & IRON" };
+
+  const fallbacks = [
+    { src: "/journal/illus-rituals.png", alt: "Occult seal illustration", tall: false },
+    { src: "/journal/illus-witches.png", alt: "Raven ink illustration", tall: true },
+    { src: "/journal/illus-demon.png", alt: "Demon ink illustration", tall: true },
+    { src: "/journal/illus-hunters.png", alt: "Compass ink illustration", tall: false },
+  ];
+  return fallbacks[index % fallbacks.length];
 }
 
 /**
- * Hand-drawn raw ink sketches rendered with mix-blend-mode: multiply
- * directly onto John's pale-blue ruled day-planner sheets.
+ * Cleans wiki parentheticals like "Wendigo (creature)" -> "Wendigo" so headings
+ * read like a real handwritten diary instead of a wiki database dump.
  */
-function JournalInkSketch({ title, category, index }) {
-  const lower = `${title} ${category}`.toLowerCase();
-
-  // Authentic extracted Wendigo silhouette from John Winchester's real journal page!
-  if (lower.includes("wendigo")) {
-    return (
-      <img
-        src="/journal/wendigo-sketch.png"
-        alt="John Winchester hand-drawn Wendigo ink sketch"
-        className="jw-wendigo-sketch"
-        draggable={false}
-      />
-    );
-  }
-
-  // Hand-drawn rough pentagram / devil's trap in black & red ballpoint ink
-  if (lower.includes("demon") || lower.includes("azazel") || lower.includes("hell") || index % 3 === 0) {
-    return (
-      <svg className="jw-ink-svg" viewBox="0 0 120 120" aria-hidden="true">
-        <circle cx="60" cy="60" r="50" fill="none" stroke="#1e1712" strokeWidth="2.2" strokeDasharray="12 3 28 2" />
-        <circle cx="60" cy="60" r="44" fill="none" stroke="#8f1313" strokeWidth="1.2" />
-        <polygon
-          points="60,14 73,98 18,44 102,44 47,98"
-          fill="none"
-          stroke="#1e1712"
-          strokeWidth="2.1"
-          strokeLinejoin="round"
-        />
-        <text x="54" y="11" fontSize="8" fill="#8f1313" fontFamily="Patrick Hand SC, cursive">N</text>
-        <text x="106" y="63" fontSize="8" fill="#8f1313" fontFamily="Patrick Hand SC, cursive">E</text>
-        <text x="5" y="63" fontSize="8" fill="#8f1313" fontFamily="Patrick Hand SC, cursive">W</text>
-        <text x="55" y="116" fontSize="8" fill="#8f1313" fontFamily="Patrick Hand SC, cursive">S</text>
-      </svg>
-    );
-  }
-
-  // Angel banishing sigil in crimson ink
-  if (lower.includes("angel") || lower.includes("archangel") || index % 3 === 1) {
-    return (
-      <svg className="jw-ink-svg" viewBox="0 0 120 120" aria-hidden="true">
-        <circle cx="60" cy="60" r="46" fill="none" stroke="#8f1313" strokeWidth="2.4" strokeDasharray="18 4 30 3" />
-        <path d="M60 16 L60 104 M24 44 L96 76 M96 44 L24 76" stroke="#8f1313" strokeWidth="2" />
-        <circle cx="60" cy="60" r="14" fill="none" stroke="#1e1712" strokeWidth="1.8" />
-        <path d="M35 28 Q60 40 85 28 M35 92 Q60 80 85 92" fill="none" stroke="#1e1712" strokeWidth="1.6" />
-      </svg>
-    );
-  }
-
-  // Hunter's Enochian / Salt-circle diagram
-  return (
-    <svg className="jw-ink-svg" viewBox="0 0 120 120" aria-hidden="true">
-      <circle cx="60" cy="60" r="47" fill="none" stroke="#1e1712" strokeWidth="2" />
-      <rect x="28" y="28" width="64" height="64" fill="none" stroke="#1e1712" strokeWidth="1.6" transform="rotate(45 60 60)" />
-      <circle cx="60" cy="60" r="20" fill="none" stroke="#8f1313" strokeWidth="1.8" />
-      <path d="M60 22 L60 98 M22 60 L98 60" stroke="#1e1712" strokeWidth="1.3" strokeDasharray="4 3" />
-    </svg>
-  );
-}
-
-/**
- * Tiny 1990 3-month calendar footer printed at the bottom of real Day-Timer planner sheets.
- */
-function PlannerMiniCalendar({ pageNum }) {
-  return (
-    <div className="jw-mini-cal" aria-hidden="true">
-      <span>OCT 1990 // S M T W T F S</span>
-      <span>NOV 1990 // DAY-TIMER INC.</span>
-      <span>P.{String(pageNum).padStart(2, "0")}</span>
-    </div>
-  );
+function cleanDiaryTitle(raw = "") {
+  return raw.replace(/\s*\([^)]*\)\s*/g, "").trim() || raw;
 }
 
 /**
@@ -213,8 +128,6 @@ function FlipBookSurface({
   flipRef,
   soundEnabled,
   audioCtxRef,
-  query,
-  activeCat,
   onJumpToPage,
 }) {
   const sourceRef = useRef(null);
@@ -227,7 +140,6 @@ function FlipBookSurface({
     const hostEl = hostRef.current;
     if (!srcEl || !hostEl) return;
 
-    // Clear host and clone fresh pages from React-owned template
     hostEl.innerHTML = "";
     const bookRoot = document.createElement("div");
     bookRoot.className = "jw-pf-root";
@@ -247,7 +159,7 @@ function FlipBookSurface({
 
     const pf = new PageFlip(bookRoot, {
       width: 455,
-      height: 585,
+      height: 590,
       size: "fixed",
       minWidth: 280,
       maxWidth: 520,
@@ -258,7 +170,7 @@ function FlipBookSurface({
       usePortrait: isNarrow,
       startZIndex: 2,
       autoSize: false,
-      maxShadowOpacity: 0.62,
+      maxShadowOpacity: 0.68,
       showCover: false,
       mobileScrollSupport: true,
       clickEventForward: true,
@@ -288,7 +200,7 @@ function FlipBookSurface({
       try {
         pf.destroy();
       } catch {
-        // Ignore cleanup errors if already unmounted
+        // Ignore cleanup errors
       }
       if (hostEl) {
         hostEl.innerHTML = "";
@@ -296,12 +208,11 @@ function FlipBookSurface({
     };
   }, [pages, activeChar]);
 
-  // Delegated click & pointer-down protection for interactive buttons inside cloned pages
   const handleHostPointerDown = (e) => {
     if (
       e.target.closest("[data-jump-page]") ||
       e.target.closest("[data-ask-lore]") ||
-      e.target.closest(".jw-lore-prose") ||
+      e.target.closest(".jw-diary-scroll") ||
       e.target.closest(".jw-index-list")
     ) {
       e.stopPropagation();
@@ -330,9 +241,9 @@ function FlipBookSurface({
 
   return (
     <div className="jw-flip-stage">
-      {/* Hidden React-owned page templates (never mutated by StPageFlip) */}
+      {/* Hidden React-owned diary page templates */}
       <div ref={sourceRef} style={{ display: "none" }} aria-hidden="true">
-        {/* PAGE 0 (LEFT): JOHN'S HANDWRITTEN INDEX & CASE LOG */}
+        {/* PAGE 0 (LEFT): CLEAN HANDWRITTEN DIARY CONTENTS */}
         <div className="jw-page jw-page-left" data-density="soft">
           <div className="jw-punch-holes right-holes" aria-hidden="true">
             <span className="jw-hole" />
@@ -340,74 +251,45 @@ function FlipBookSurface({
             <span className="jw-hole" />
           </div>
 
-          <div className="jw-planner-sheet">
-            <header className="jw-sheet-top">
-              <div className="jw-sheet-month">
-                <strong>OCTOBER 1990</strong>
-                <span>DAY-TIMER // FIELD INDEX</span>
-              </div>
-              <span className="jw-red-count">INDEX</span>
-            </header>
+          <div className="jw-diary-sheet">
+            <h2 className="jw-diary-heading">John Winchester&apos;s Journal</h2>
 
-            <div className="jw-sheet-body">
-              <div className="jw-hours-rail" aria-hidden="true">
-                {PLANNER_HOURS.map((h) => (
-                  <span key={h}>{h}</span>
-                ))}
-              </div>
+            <ul className="jw-index-list">
+              {pages.map((item, i) => (
+                <li key={`${item.title}-${i}`}>
+                  <button
+                    type="button"
+                    className="jw-index-btn"
+                    data-jump-page={i + 1}
+                  >
+                    <span className="jw-idx-name">{cleanDiaryTitle(item.title)}</span>
+                    <span className="jw-idx-dots" />
+                    <span className="jw-idx-pg">{i + 2}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
 
-              <div className="jw-handwritten-col">
-                <h2 className="jw-ink-title">
-                  JOHN WINCHESTER&apos;S JOURNAL
-                </h2>
-                <p className="jw-red-subnote">
-                  {query.trim()
-                    ? `FILTERED: "${query.toUpperCase()}" (${pages.length} ENTRIES)`
-                    : activeCat !== "ALL"
-                    ? `TAB: ${activeCat.toUpperCase()} (${pages.length} ENTRIES)`
-                    : `960 LORE ARCHIVE — CLICK ANY CASE TO FLIP`}
-                </p>
-
-                <ul className="jw-index-list">
-                  {pages.map((item, i) => (
-                    <li key={`${item.title}-${i}`}>
-                      <button
-                        type="button"
-                        className="jw-index-btn"
-                        data-jump-page={i + 1}
-                      >
-                        <span className="jw-idx-mark">✦</span>
-                        <span className="jw-idx-name">{item.title}</span>
-                        <span className="jw-idx-dots" />
-                        <span className="jw-idx-pg">p.{i + 2}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="jw-bobby-sticky">
-                  <span className="jw-paperclip" aria-hidden="true" />
-                  <strong>BOBBY&apos;S NOTE:</strong> Drag any page corner to flip, or click a case above. Don&apos;t lose this book, boys.
-                </div>
-              </div>
+            <div className="jw-page-foot">
+              <span className="jw-quiet-pg">1</span>
             </div>
-
-            <PlannerMiniCalendar pageNum={1} />
           </div>
         </div>
 
-        {/* PAGES 1..N: AUTHENTIC 1990s DAY-PLANNER LORE PAGES */}
+        {/* PAGES 1..N: CLEAN AUTHENTIC ILLUSTRATED HANDWRITTEN DIARY PAGES */}
         {pages.map((entry, idx) => {
           const pageIndex = idx + 1;
           const isLeft = pageIndex % 2 === 0;
-          const dateLabel = PLANNER_DATES[idx % PLANNER_DATES.length];
-          const callout = extractKillCallout(entry.title, entry.text, entry.category);
           const cleanBody = (entry.text || "").trim();
+          const displayTitle = cleanDiaryTitle(entry.title);
+          const illus = getIllustrationForEntry(entry.title, entry.category, idx);
 
           return (
             <div
               key={`${entry.title}-${idx}`}
-              className={`jw-page ${isLeft ? "jw-page-left" : "jw-page-right"}`}
+              className={`jw-page ${isLeft ? "jw-page-left" : "jw-page-right"} ${
+                illus.isWendigo ? "has-anasazi" : ""
+              }`}
               data-density="soft"
             >
               <div
@@ -419,63 +301,53 @@ function FlipBookSurface({
                 <span className="jw-hole" />
               </div>
 
-              <div className="jw-planner-sheet">
-                <header className="jw-sheet-top">
-                  <div className="jw-sheet-month">
-                    <strong>{dateLabel}</strong>
-                    <span>{entry.category.toUpperCase()}</span>
-                  </div>
-                  <span className="jw-red-count">{48 + idx} OF 87</span>
-                </header>
+              {/* Iconic Anasazi protective glyphs strip along the inner edge on Wendigo page */}
+              {illus.isWendigo && (
+                <img
+                  src="/journal/illus-anasazi.png"
+                  alt=""
+                  aria-hidden="true"
+                  className="jw-anasazi-strip"
+                  draggable={false}
+                />
+              )}
 
-                <div className="jw-sheet-body">
-                  <div className="jw-hours-rail" aria-hidden="true">
-                    {PLANNER_HOURS.map((h) => (
-                      <span key={h}>{h}</span>
-                    ))}
-                  </div>
+              <div className="jw-diary-sheet">
+                <h3 className="jw-diary-heading">{displayTitle}</h3>
 
-                  <div className="jw-handwritten-col">
-                    <div className="jw-entry-head-row">
-                      <div>
-                        <h3 className="jw-entry-title">{entry.title}</h3>
-                        <div className="jw-marker-box">{callout.boxed}</div>
-                      </div>
-                      <div className="jw-sketch-wrap">
-                        <JournalInkSketch
-                          title={entry.title}
-                          category={entry.category}
-                          index={idx}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="jw-lore-prose">{cleanBody}</div>
-
-                    <div className="jw-page-bottom-row">
-                      <div className="jw-circled-kill" title="John's circled weakness note">
-                        {callout.circled}
-                      </div>
-
-                      <button
-                        type="button"
-                        className="jw-ask-clip-btn"
-                        data-ask-lore={entry.title}
-                      >
-                        <span className="jw-paperclip small" aria-hidden="true" />
-                        Ask {activeChar.split(" ")[0]}
-                      </button>
-                    </div>
-                  </div>
+                {/* Full-height scrollable diary body with hand-drawn illustration wrapped right into the prose */}
+                <div className="jw-diary-scroll">
+                  <figure
+                    className={`jw-illus-figure ${isLeft ? "float-left" : "float-right"} ${
+                      illus.tall ? "is-tall" : "is-wide"
+                    }`}
+                  >
+                    <img
+                      src={illus.src}
+                      alt={illus.alt}
+                      className="jw-illus-img"
+                      draggable={false}
+                    />
+                  </figure>
+                  <p className="jw-diary-prose">{cleanBody}</p>
                 </div>
 
-                <PlannerMiniCalendar pageNum={pageIndex + 1} />
+                <div className="jw-page-foot">
+                  <button
+                    type="button"
+                    className="jw-ink-ask-link"
+                    data-ask-lore={entry.title}
+                  >
+                    Ask {activeChar.split(" ")[0]} →
+                  </button>
+                  <span className="jw-quiet-pg">{pageIndex + 1}</span>
+                </div>
               </div>
             </div>
           );
         })}
 
-        {/* Ensure an even number of pages so the last spread closes neatly */}
+        {/* Keep even page count for clean 2-page spread closure */}
         {(pages.length + 1) % 2 !== 0 && (
           <div className="jw-page jw-page-right" data-density="soft">
             <div className="jw-punch-holes left-holes" aria-hidden="true">
@@ -483,36 +355,24 @@ function FlipBookSurface({
               <span className="jw-hole" />
               <span className="jw-hole" />
             </div>
-            <div className="jw-planner-sheet">
-              <header className="jw-sheet-top">
-                <div className="jw-sheet-month">
-                  <strong>PROJECT UPDATE</strong>
-                  <span>END OF SECTION</span>
-                </div>
-                <span className="jw-red-count">NOTES</span>
-              </header>
-              <div className="jw-sheet-body">
-                <div className="jw-hours-rail" aria-hidden="true">
-                  {PLANNER_HOURS.map((h) => (
-                    <span key={h}>{h}</span>
-                  ))}
-                </div>
-                <div className="jw-handwritten-col jw-back-note">
-                  <h3 className="jw-entry-title">END OF CURRENT FILE</h3>
-                  <p className="jw-red-subnote">
-                    SEARCH THE BAR ABOVE TO PULL ANY OF THE 960 ARCHIVED SUPERNATURAL LORE FILES INTO JOHN&apos;S BINDER.
-                  </p>
-                  <div className="jw-marker-box">35-111 // LAWRENCE, KS</div>
-                  <button
-                    type="button"
-                    className="jw-ask-clip-btn"
-                    data-jump-page={0}
-                  >
-                    ← Flip Back to Index
-                  </button>
-                </div>
+            <div className="jw-diary-sheet jw-blank-back">
+              <img
+                src="/journal/illus-rituals.png"
+                alt=""
+                aria-hidden="true"
+                className="jw-back-seal"
+                draggable={false}
+              />
+              <button
+                type="button"
+                className="jw-ink-ask-link"
+                data-jump-page={0}
+              >
+                ← Back to start
+              </button>
+              <div className="jw-page-foot">
+                <span className="jw-quiet-pg">{pages.length + 2}</span>
               </div>
-              <PlannerMiniCalendar pageNum={pages.length + 2} />
             </div>
           </div>
         )}
@@ -527,7 +387,7 @@ function FlipBookSurface({
         onClick={handleHostClick}
       />
 
-      {/* Floating Chrome 3-Ring Metal Spine (matches JohnWinchesterJournal_1.webp & 5.webp) */}
+      {/* Brushed Chrome 3-Ring Metal Spine */}
       <div className="jw-chrome-spine" aria-hidden="true">
         <div className="jw-spine-rail" />
         <div className="jw-chrome-ring top-ring" />
@@ -539,8 +399,9 @@ function FlipBookSurface({
 }
 
 /**
- * John Winchester's Authentic 1990s Saddle-Tan Stitched Leather 3-Ring Day-Planner Journal.
- * Powered by StPageFlip (`page-flip`) for realistic 3D corner-drag & curl page turning.
+ * John Winchester's Authentic Weathered Leather 3-Ring Diary.
+ * Powered by StPageFlip (`page-flip`) with real weathered paper & distressed leather textures
+ * and historical black-ink illustrations blended directly onto the lined pages.
  */
 export function GrimoireBook({ activeChar, onSummonAboutLore }) {
   const [query, setQuery] = useState("");
@@ -558,7 +419,6 @@ export function GrimoireBook({ activeChar, onSummonAboutLore }) {
     try {
       let items = [];
       if (!q.trim() && cat === "ALL") {
-        // Put Wendigo FIRST so John's iconic Wendigo sketch page opens right beside the Index!
         const seedQueries = ["Wendigo", "Archangels", "Dragons", "Azazel", "The Colt", "Leviathan", "Angel Blade"];
         const responses = await Promise.all(
           seedQueries.map((sq) =>
@@ -584,7 +444,6 @@ export function GrimoireBook({ activeChar, onSummonAboutLore }) {
           items = data.items || [];
         }
       }
-      // Cap active binder pages to 16 per search so StPageFlip stays crisp & snappy
       setEntries(items.slice(0, 16));
       setCurrentPage(0);
     } catch (err) {
@@ -598,7 +457,6 @@ export function GrimoireBook({ activeChar, onSummonAboutLore }) {
     searchArchive("", "ALL");
   }, [searchArchive]);
 
-  // Keyboard arrow flipping when not typing in input
   useEffect(() => {
     const onKeyDown = (e) => {
       const tag = document.activeElement?.tagName?.toLowerCase();
@@ -631,7 +489,7 @@ export function GrimoireBook({ activeChar, onSummonAboutLore }) {
 
   return (
     <div className="jw-desk">
-      {/* Top Wooden-Desk Archive Search & Manila Divider Tabs */}
+      {/* Top Wooden-Desk Search & Category Tabs */}
       <div className="jw-desk-toolbar">
         <form
           className="jw-search-bar"
@@ -644,15 +502,15 @@ export function GrimoireBook({ activeChar, onSummonAboutLore }) {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search John's 960 lore files (Wendigo, Archangels, Dragons, Colt...)"
+            placeholder="Search journal (Wendigo, Archangels, Dragons, Colt...)"
             className="jw-search-input"
           />
           <button type="submit" className="jw-brass-btn">
-            {loading ? "SEARCHING..." : "SEARCH JOURNAL"}
+            {loading ? "Searching..." : "Search"}
           </button>
         </form>
 
-        <div className="jw-divider-tabs" role="tablist" aria-label="Lore categories">
+        <div className="jw-divider-tabs" role="tablist" aria-label="Journal categories">
           {CATEGORIES.map((c) => (
             <button
               key={c.id}
@@ -671,13 +529,12 @@ export function GrimoireBook({ activeChar, onSummonAboutLore }) {
         </div>
       </div>
 
-      {/* SADDLE-TAN STITCHED LEATHER 3-RING BINDER */}
+      {/* REAL DISTRESSED LEATHER 3-RING BINDER */}
       <div className="jw-leather-binder">
-        {/* Stitched perimeter seam */}
         <div className="jw-leather-stitching" aria-hidden="true" />
 
         {/* Left inside leather pocket with HW blind-emboss + tucked clippings */}
-        <aside className="jw-left-pocket" aria-label="Tucked case clippings">
+        <aside className="jw-left-pocket" aria-label="Tucked clippings">
           <button
             type="button"
             className="jw-tucked-clip clip-fire"
@@ -685,7 +542,7 @@ export function GrimoireBook({ activeChar, onSummonAboutLore }) {
               setQuery("Azazel");
               searchArchive("Azazel", "ALL");
             }}
-            title="Inspect Nov 2, 1983 House Fire case"
+            title="Nov 2, 1983 House Fire"
           >
             <span className="clip-head">LAWRENCE JOURNAL</span>
             <span className="clip-sub">HOUSE FIRE KILLS MOTHER OF TWO</span>
@@ -698,7 +555,7 @@ export function GrimoireBook({ activeChar, onSummonAboutLore }) {
               setQuery("Trickster");
               searchArchive("Trickster", "ALL");
             }}
-            title="Inspect Broward County Mystery Spot clipping"
+            title="Broward County Mystery Spot"
           >
             <span className="clip-head">BROWARD COUNTY</span>
             <span className="clip-sub">MYSTERY SPOT</span>
@@ -711,7 +568,7 @@ export function GrimoireBook({ activeChar, onSummonAboutLore }) {
               setQuery("Wendigo");
               searchArchive("Wendigo", "ALL");
             }}
-            title="Inspect Blackwater Ridge Missing Person clipping"
+            title="Blackwater Ridge Missing Person"
           >
             <span className="clip-head">MISSING PERSON</span>
             <span className="clip-sub">BLACKWATER RIDGE</span>
@@ -722,15 +579,13 @@ export function GrimoireBook({ activeChar, onSummonAboutLore }) {
           </div>
         </aside>
 
-        {/* CENTER INTERACTIVE 3D PAGE-FLIP BOOK */}
+        {/* CENTER INTERACTIVE 3D PAGE-FLIP DIARY */}
         <div className="jw-book-well">
           {loading && entries.length === 0 ? (
-            <div className="jw-loading-sheet">
-              Opening John Winchester&apos;s binder...
-            </div>
+            <div className="jw-loading-sheet">Opening journal...</div>
           ) : entries.length === 0 ? (
             <div className="jw-loading-sheet">
-              No field pages matched &ldquo;{query}&rdquo;. Try another monster or relic.
+              No pages found for &ldquo;{query}&rdquo;.
             </div>
           ) : (
             <FlipBookSurface
@@ -742,20 +597,18 @@ export function GrimoireBook({ activeChar, onSummonAboutLore }) {
               flipRef={flipRef}
               soundEnabled={soundEnabled}
               audioCtxRef={audioCtxRef}
-              query={query}
-              activeCat={activeCat}
               onJumpToPage={handleJumpToPage}
             />
           )}
         </div>
 
-        {/* Right-side stitched leather clasp strap with brass snap stud */}
+        {/* Right-side stitched leather clasp strap */}
         <div className="jw-clasp-strap" aria-hidden="true">
           <span className="jw-clasp-stud" />
         </div>
       </div>
 
-      {/* Bottom Wooden-Desk Controls */}
+      {/* Minimal Bottom Flip Controls */}
       <div className="jw-desk-footer">
         <div className="jw-nav-controls">
           <button
@@ -764,7 +617,7 @@ export function GrimoireBook({ activeChar, onSummonAboutLore }) {
             disabled={currentPage <= 0}
             onClick={() => flipRef.current?.flipPrev("bottom")}
           >
-            ← Prev Page
+            ← Prev
           </button>
           <button
             type="button"
@@ -772,7 +625,7 @@ export function GrimoireBook({ activeChar, onSummonAboutLore }) {
             disabled={currentPage === 0}
             onClick={() => handleJumpToPage(0)}
           >
-            Index
+            Contents
           </button>
           <button
             type="button"
@@ -780,16 +633,14 @@ export function GrimoireBook({ activeChar, onSummonAboutLore }) {
             disabled={currentPage >= totalPages - 2}
             onClick={() => flipRef.current?.flipNext("bottom")}
           >
-            Next Page →
+            Next →
           </button>
         </div>
 
         <div className="jw-page-status">
           <span>
-            SPREAD {currentPage + 1}–{Math.min(totalPages, currentPage + 2)} OF {totalPages}
+            Pages {currentPage + 1}–{Math.min(totalPages, currentPage + 2)} of {totalPages}
           </span>
-          <span className="jw-hint-sep">•</span>
-          <span>DRAG ANY CORNER TO FLIP</span>
         </div>
 
         <button
@@ -797,7 +648,7 @@ export function GrimoireBook({ activeChar, onSummonAboutLore }) {
           className={`jw-sfx-btn ${soundEnabled ? "on" : "off"}`}
           onClick={() => setSoundEnabled((s) => !s)}
         >
-          PAPER SFX: {soundEnabled ? "ON" : "OFF"}
+          Sound: {soundEnabled ? "On" : "Off"}
         </button>
       </div>
     </div>
