@@ -245,8 +245,10 @@ def web_app():
                 if isinstance(t, dict) and t.get("role") == "user" and t.get("content")
             ]
             if prev_users:
-                followup_query = f"{prev_users[-1]} {user_text}".strip()
-                lore_hits = retriever.search(followup_query, top_k=3)
+                # Try the previous user question directly first (avoids diluting cross-encoder with "Tell me more")
+                lore_hits = retriever.search(prev_users[-1], top_k=3)
+                if not lore_hits:
+                    lore_hits = retriever.search(f"{prev_users[-1]} {user_text}".strip(), top_k=3, min_score=2.0)
 
         system_prompt = cfg["system"]
         if lore_hits:
