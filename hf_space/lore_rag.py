@@ -31,6 +31,37 @@ STOPWORDS = {
 EMBED_MODEL_NAME = "BAAI/bge-small-en-v1.5"
 RERANK_MODEL_NAME = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
+# Hunter slang & fandom nickname expansion for higher RAG recall
+SLANG_ALIASES: list[tuple[re.Pattern, str]] = [
+    (re.compile(r"\byellow[\s-]*eyed\s+demon\b", re.I), "Azazel yellow-eyed demon"),
+    (re.compile(r"\b(baby|metallicar|impala)\b", re.I), "1967 Chevrolet Impala"),
+    (re.compile(r"\bthe\s+darkness\b", re.I), "Amara The Darkness"),
+    (re.compile(r"\bchuck\b", re.I), "God Chuck Shurley"),
+    (re.compile(r"\bking\s+of\s+hell\b", re.I), "Crowley King of Hell"),
+    (re.compile(r"\btrickster\b", re.I), "Gabriel Trickster Archangel"),
+    (re.compile(r"\bbmol\b", re.I), "British Men of Letters"),
+    (re.compile(r"\bmen\s+of\s+letters\b", re.I), "Men of Letters Bunker"),
+    (re.compile(r"\bmark\s+of\s+cain\b", re.I), "Mark of Cain First Blade"),
+    (re.compile(r"\bfirst\s+blade\b", re.I), "The First Blade Mark of Cain"),
+    (re.compile(r"\bcolt\b", re.I), "The Colt Samuel Colt"),
+    (re.compile(r"\bruby'?s\s+knife\b", re.I), "Demon-Killing Knife Ruby"),
+    (re.compile(r"\bdevil'?s\s+trap\b", re.I), "Devil's Trap demon"),
+    (re.compile(r"\bhorsemen\b", re.I), "Four Horsemen of the Apocalypse Death"),
+    (re.compile(r"\bwinchester\s+gospels?\b", re.I), "Supernatural Books Carver Edlund"),
+    (re.compile(r"\bsoul[\s-]*less\s+sam\b", re.I), "Soulless Sam Winchester"),
+    (re.compile(r"\bdemon\s+dean\b", re.I), "Demon Dean Mark of Cain"),
+    (re.compile(r"\bluci\b", re.I), "Lucifer Archangel"),
+]
+
+
+def expand_query(query: str) -> str:
+    """Append canonical Supernatural lore aliases when hunter slang is used."""
+    additions: list[str] = []
+    for pat, repl in SLANG_ALIASES:
+        if pat.search(query):
+            additions.append(repl)
+    return f"{query} {' '.join(additions)}".strip() if additions else query
+
 
 def light_stem(word: str) -> str:
     """Lightweight plural/verb normalizer so 'archangels' == 'archangel', 'dragons' == 'dragon'."""
@@ -182,14 +213,15 @@ class LoreRetriever:
         if not self.n_docs or not query.strip():
             return []
 
-        bm25_ranked = self._bm25_scores(query)
+        expanded = expand_query(query)
+        bm25_ranked = self._bm25_scores(expanded)
 
         # Hybrid path: BM25 + Dense Cosine RRF -> Cross-Encoder Reranker
         if self.embedder is not None and self.embeddings is not None and self.reranker is not None:
             import numpy as np
 
             q_vec = self.embedder.encode(
-                [query], normalize_embeddings=True, show_progress_bar=False
+                [expanded], normalize_embeddings=True, show_progress_bar=False
             )[0].astype(np.float32)
             sims = self.embeddings @ q_vec
             vec_top_idx = np.argsort(-sims)[:24]

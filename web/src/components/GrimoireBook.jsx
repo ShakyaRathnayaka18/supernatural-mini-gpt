@@ -10,6 +10,7 @@ const CATEGORIES = [
   { id: "Symbols & Rituals", label: "Rituals" },
   { id: "Witches", label: "Witches" },
   { id: "Hunters", label: "Hunters" },
+  { id: "Episodes", label: "Episodes" },
 ];
 
 /**

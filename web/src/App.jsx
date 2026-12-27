@@ -205,7 +205,7 @@ export default function App() {
                 className={`journal-nav-link ${activeTab === "grimoire" ? "active" : ""}`}
                 onClick={() => setActiveTab("grimoire")}
               >
-                BOOK OF LORE (960)
+                BOOK OF LORE (1,205)
               </button>
               <span className="nav-sep" aria-hidden="true">·</span>
               <button
@@ -379,7 +379,7 @@ export default function App() {
                         type="text"
                         value={loreQuery}
                         onChange={(e) => setLoreQuery(e.target.value)}
-                        placeholder="Search 960 lore files..."
+                        placeholder="Search 1,205 lore & episode files..."
                         className="clipping-search-input"
                       />
                       <button type="submit" className="clipping-search-btn">

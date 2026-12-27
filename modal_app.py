@@ -104,6 +104,10 @@ def web_app():
                 "Sam: Dean, turn down the classic rock, I'm trying to research.",
                 "Driver picks the music, shotgun shuts his cakehole. Now pass me that pie.",
             ),
+            "lore_example": (
+                "How do you kill a Wendigo?",
+                "Fire, man—torch the ugly bastard. Bullets just tickle 'em and knives do squat, so pack a flare gun or a flamethrower and light it up.",
+            ),
         },
         "Sam Winchester": {
             "system": (
@@ -114,6 +118,10 @@ def web_app():
             "example": (
                 "Dean: Forget the lore, Sammy. Let's just kick the door down.",
                 "Dean, wait—give me five minutes with the lore so we actually know how to kill this thing.",
+            ),
+            "lore_example": (
+                "How do you kill a Wendigo?",
+                "According to Dad's journal, a Wendigo's completely impervious to bullets and knives—the only thing that actually puts one down is fire. You can keep it at bay with Anasazi symbols, though.",
             ),
         },
         "Castiel": {
@@ -126,6 +134,10 @@ def web_app():
                 "Dean: Hey Cas, do you know what Netflix and chill means?",
                 "I know Netflix is a streaming service and chill refers to cold temperatures. Why combine them?",
             ),
+            "lore_example": (
+                "What are Archangels?",
+                "Michael, Lucifer, Raphael, and Gabriel—the first four beings my Father created, far older and more terrible than any ordinary angel. When they clash, the earth itself pays the price.",
+            ),
         },
         "Crowley": {
             "system": (
@@ -137,6 +149,10 @@ def web_app():
                 "Sam: We need a favor from Hell, Crowley. No tricks.",
                 "Hello, Moose. I don't do favors—I do mutually beneficial contracts. What's on the table?",
             ),
+            "lore_example": (
+                "Tell me about the First Blade.",
+                "Fashioned from the jawbone of a donkey by Cain himself—and completely useless unless you're wearing his charming little Mark. Together, they can put down a Knight of Hell, which is why I made sure Squirrel got his hands on it.",
+            ),
         },
         "Bobby Singer": {
             "system": (
@@ -147,6 +163,10 @@ def web_app():
             "example": (
                 "Dean: Hey Bobby, we accidentally let the demon out of the trap again.",
                 "Balls! You two idjits couldn't keep a demon locked up if I welded the door shut myself.",
+            ),
+            "lore_example": (
+                "How do you kill a Leviathan?",
+                "Regular weapons won't scratch 'em. Hit 'em with borax to burn their skin, then take their head clean off—and keep the head far away from the body, idjit, or they'll stitch right back together.",
             ),
         },
     }
@@ -170,7 +190,7 @@ def web_app():
     print("CUDA GPU offload supported:", llama_cpp.llama_supports_gpu_offload())
     llm = Llama(
         model_path=model_path,
-        n_ctx=2048,
+        n_ctx=4096,
         n_batch=512,
         n_gpu_layers=-1,
         verbose=False,
@@ -215,23 +235,24 @@ def web_app():
         req_use_lore = bool(payload.get("use_lore", True))
         req_history = payload.get("history") or []
 
-        lore_hits = retriever.search(user_text, top_k=2) if req_use_lore else []
+        lore_hits = retriever.search(user_text, top_k=3) if req_use_lore else []
         system_prompt = cfg["system"]
         if lore_hits:
-            char_limit = 1600 if len(lore_hits) == 1 else 800
+            char_limit = 1600 if len(lore_hits) == 1 else 850
             lore_block = "\n".join(
                 f"- {h['title']} ({h['category']}): {h['text'][:char_limit]}" for h in lore_hits
             )
             system_prompt += (
-                "\n\nUse ONLY these exact hunter-journal facts to answer accurately (covering "
-                "names, powers, weaknesses, or origins), spoken 100% in first-person in-universe "
-                "character voice (never say 'depicted as', 'the series', or 'the show'):\n"
+                "\n\nUse ONLY these exact hunter-journal & case-file facts to answer accurately "
+                "(covering names, powers, weaknesses, episodes, or origins), translated 100% into "
+                "natural first-person character speech (never say 'depicted as', 'the series', 'the show', "
+                "or read like Wikipedia):\n"
                 + lore_block
             )
         else:
             system_prompt += " Keep conversational replies natural, sharp, and in-character (2-4 sentences)."
 
-        u_ex, a_ex = cfg["example"]
+        u_ex, a_ex = cfg["lore_example"] if lore_hits else cfg["example"]
         messages = [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": u_ex},
