@@ -1,7 +1,7 @@
 """Serverless T4 GPU deployment for THE WINCHESTER GRIMOIRE on Modal.
 
 - Serves the React + Framer Motion vintage horror UI (hf_space/dist)
-- Runs Qwen2.5-3B-Instruct (Q4_K_M GGUF) 100% on a T4 GPU (~45-80 tok/s SSE streaming)
+- Runs Qwen2.5-7B-Instruct v3 (Q4_K_M GGUF) 100% on a T4 GPU (~30-45 tok/s SSE streaming)
 - Production Hybrid RAG on GPU: Stemmed BM25 + BAAI/bge-small-en-v1.5 Dense Vectors
   + RRF + cross-encoder/ms-marco-MiniLM-L-6-v2 Reranker over 17 Super-wiki lore categories!
 - Scales to $0 automatically after 90 seconds of inactivity
@@ -9,8 +9,8 @@
 
 import modal
 
-HF_MODEL_REPO = "Shakya18/supernatural-qwen25-3b-gguf"
-HF_MODEL_FILE = "Qwen2.5-3B-Instruct.Q4_K_M.gguf"
+HF_MODEL_REPO = "Shakya18/supernatural-qwen25-7b-gguf"
+HF_MODEL_FILE = "Qwen2.5-7B-Instruct.Q4_K_M.gguf"
 EMBED_MODEL_NAME = "BAAI/bge-small-en-v1.5"
 RERANK_MODEL_NAME = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
