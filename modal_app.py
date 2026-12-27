@@ -265,9 +265,10 @@ def web_app():
             lore_block = "\n".join(cleaned_blocks)
             system_prompt += (
                 "\n\nUse ONLY these exact hunter-journal & case-file facts to answer accurately "
-                "(never invent weaknesses or powers not in these notes). Rephrase naturally in "
-                "first-person character speech (2-4 sentences, never say 'depicted as', 'the series', "
-                "'the show', or copy raw field labels):\n"
+                "(never invent weaknesses or powers not in these notes). Summarize in your own "
+                "natural spoken voice (2-4 sentences). Do NOT copy wiki phrasing word-for-word, "
+                "do NOT assume the user is Dean, and NEVER append repetitive catchphrase sign-offs "
+                "like 'Do not be reckless, Dean.' or 'Grab the salt and let's go.' or 'Keep your shotgun loaded.':\n"
                 + lore_block
             )
         else:
@@ -298,7 +299,8 @@ def web_app():
                     messages=messages,
                     temperature=req_temp,
                     top_p=0.9,
-                    repeat_penalty=1.15,
+                    repeat_penalty=1.18,
+                    frequency_penalty=0.25,
                     max_tokens=240,
                     stream=True,
                 )
