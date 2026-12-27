@@ -235,18 +235,37 @@ def web_app():
         req_use_lore = bool(payload.get("use_lore", True))
         req_history = payload.get("history") or []
 
+        # Conversational follow-up RAG: if user says "Tell me more" / "How do you kill them?"
+        # and raw query finds no lore, enrich the retrieval query with the previous user turn!
         lore_hits = retriever.search(user_text, top_k=3) if req_use_lore else []
+        if req_use_lore and not lore_hits and req_history:
+            prev_users = [
+                str(t.get("content", "")).strip()
+                for t in req_history[-4:]
+                if isinstance(t, dict) and t.get("role") == "user" and t.get("content")
+            ]
+            if prev_users:
+                followup_query = f"{prev_users[-1]} {user_text}".strip()
+                lore_hits = retriever.search(followup_query, top_k=3)
+
         system_prompt = cfg["system"]
         if lore_hits:
-            char_limit = 1600 if len(lore_hits) == 1 else 850
-            lore_block = "\n".join(
-                f"- {h['title']} ({h['category']}): {h['text'][:char_limit]}" for h in lore_hits
-            )
+            import re as _re
+            char_limit = 2000 if len(lore_hits) == 1 else 950
+            cleaned_blocks = []
+            for h in lore_hits:
+                body = _re.sub(
+                    r"\b(Premise|Monster/Threat|Location)\s*:\s*",
+                    "",
+                    h["text"][:char_limit],
+                )
+                cleaned_blocks.append(f"- {h['title']} ({h['category']}): {body}")
+            lore_block = "\n".join(cleaned_blocks)
             system_prompt += (
                 "\n\nUse ONLY these exact hunter-journal & case-file facts to answer accurately "
-                "(covering names, powers, weaknesses, episodes, or origins), translated 100% into "
-                "natural first-person character speech (never say 'depicted as', 'the series', 'the show', "
-                "or read like Wikipedia):\n"
+                "(never invent weaknesses or powers not in these notes). Rephrase naturally in "
+                "first-person character speech (2-4 sentences, never say 'depicted as', 'the series', "
+                "'the show', or copy raw field labels):\n"
                 + lore_block
             )
         else:
