@@ -121,7 +121,7 @@ def web_app():
             ),
             "lore_example": (
                 "How do you kill a Wendigo?",
-                "According to Dad's journal, a Wendigo's completely impervious to bullets and knives—the only thing that actually puts one down is fire. You can keep it at bay with Anasazi symbols, though.",
+                "A Wendigo's completely impervious to bullets and knives—fire is the only thing that actually puts one down. You can keep one at bay with Anasazi symbols, though.",
             ),
         },
         "Castiel": {
@@ -264,9 +264,10 @@ def web_app():
                 cleaned_blocks.append(f"- {h['title']} ({h['category']}): {body}")
             lore_block = "\n".join(cleaned_blocks)
             system_prompt += (
-                "\n\nUse ONLY these exact hunter-journal & case-file facts to answer accurately "
+                "\n\nUse ONLY these exact canon facts to answer accurately "
                 "(never invent weaknesses or powers not in these notes). Summarize in your own "
                 "natural spoken voice (2-4 sentences). Do NOT copy wiki phrasing word-for-word, "
+                "do NOT say 'According to Dad's journal' for angels/demons/events after John died, "
                 "do NOT assume the user is Dean, and NEVER append repetitive catchphrase sign-offs "
                 "like 'Do not be reckless, Dean.' or 'Grab the salt and let's go.' or 'Keep your shotgun loaded.':\n"
                 + lore_block
